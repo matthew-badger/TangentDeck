@@ -57,6 +57,7 @@ Open the `samples` folder from **Files**, or drop one of the files on the editor
 | A deck file you opened, `.txt` or `.zip` | You download it again | Any |
 | This browser only | As a draft, which is lost if you clear your browsing data | Any |
 
+- **Opening a folder.** If the deck on the screen is not in a file yet, TangentDeck asks for a name and saves it there. After **Not now** it stays in this browser, until you choose **Files > Save into** the folder.
 - **Reconnecting.** Browsers ask for permission again when a page is reopened. Press **Reconnect** and the folder is back. Changes made before that are kept in the browser and then saved.
 - **Names.** A deck that lives in this browser can be renamed: choose **Rename this deck** at the end of the menu beside **Files**. A deck in a folder goes by the name of its file.
 - **The list of decks** in the Files panel says where each one lives. **Remove** takes a draft out of this browser, and **Put back** undoes it until the panel closes. **Close this folder** takes its decks out of the list. Neither ever deletes a file on your computer, and work that is in no file yet stays in the list as a draft.

@@ -5865,7 +5865,7 @@ Object.assign(Editor.prototype, {
     const d = this.dlg = Object.assign({ back: this.drawerHeight() }, o), host = this.dlgRef.current;
     if (d.back < 1000) this.setDrawer(true, 1080);
     host.innerHTML = '<div class="td" role="dialog" aria-label="' + html(o.title) + '" style="width:' + (o.width || 1760) + 'px"><div class="td-head"><span class="td-title">' + html(o.title) + '</span><span class="td-msg" role="status"></span><span class="td-sp"></span>' +
-      (o.ok ? '<button type="button" class="td-btn td-btn--primary" data-act="ok">' + html(o.ok) + '</button>' : '') + '<button type="button" class="td-btn" data-act="close">' + (o.ok ? 'Cancel' : 'Close') + '</button></div>' + o.body + '</div>';
+      (o.ok ? '<button type="button" class="td-btn td-btn--primary" data-act="ok">' + html(o.ok) + '</button>' : '') + '<button type="button" class="td-btn" data-act="close">' + (o.no || (o.ok ? 'Cancel' : 'Close')) + '</button></div>' + o.body + '</div>';
     const box = d.box = host.firstElementChild;
     box.style.maxHeight = (1080 - 168 - 24) + 'px';
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'close') this.closeDialog(); else if (!b.disabled) o.done(); });
@@ -7105,7 +7105,7 @@ Object.assign(Editor.prototype, {
     const down = this.stored('td-down:' + n);
     if (this.box) return { kind: 'box', label: down === text || text === this.files[n] ? 'Opened from ' + this.box : 'Changed since last download', warn: text !== this.files[n] && down !== text, say: 'This deck was opened from ' + this.box + '. This browser cannot save back into it' + (window.showDirectoryPicker ? '' : ', since only Chrome and Edge can save into folders') + '. Changes are kept in this browser until you download the deck.' };
     if (down !== null && down !== '') return { kind: 'browser', label: down === text ? 'Downloaded' : 'Changed since last download', warn: down !== text, say: 'You downloaded a copy of this deck' + (down === text ? ', and it is up to date.' : ', and have changed it since. The changes are only in this browser.') };
-    return { kind: 'browser', label: 'Only in this browser', warn: true, say: 'This deck is a draft in this browser. It is lost if you clear your browsing data.' };
+    return { kind: 'browser', label: 'Only in this browser', warn: true, say: 'This deck is a draft in this browser' + (this.folder ? ', not in the folder ' + this.folderName : '') + '. It is lost if you clear your browsing data.' + (this.folder ? ' Save it into the folder, and from then on it saves itself.' : '') };
   },
   stored(k) { try { return store.getItem(k); } catch (e) { return null; } },
   put(k, v) { try { store.setItem(k, v); return true; } catch (e) { return false; } },
@@ -7223,7 +7223,8 @@ Object.assign(Editor.prototype, {
   async saveFile() {
     clearTimeout(this.saver);
     const n = this.lectureName, p = this.paths[n], a = this.assets && this.assets[p];
-    if (!this.folder || !p || !/\.txt$/i.test(p) || !a || !a.handle || this.clash) return;
+    if (!this.folder || !p || !/\.txt$/i.test(p) || this.clash) return;
+    if (!a || !a.handle) { if (!this.opening) { this.trouble = 'the file was moved or deleted'; this.showHome(); } return; }
     if (this.saving) { await this.saving; return this.saveFile(); }
     const text = this.live(), was = this.files[n];
     if (text === was) { this.since = 0; return; }
@@ -7240,9 +7241,20 @@ Object.assign(Editor.prototype, {
     await this.saving; this.saving = null; this.showHome();
     if (!this.trouble && !this.clash && this.lectureName === n && this.live() !== this.files[n]) this.touched();
   },
-  // Give the open deck a text file in the folder
-  async saveInto() {
-    const n = this.lectureName, from = this.paths[n], stem = from ? from.replace(/\.(js|tex|html)$/i, '') : (n.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '') || 'deck');
+  // A folder was opened while a deck that is in no file is on the screen. Only a deck with a file saves itself, so ask for its name now
+  askHome() {
+    const n = this.lectureName, name = this.folderName;
+    if (!this.folder || !this.state.editor || !n || this.paths[n]) return;
+    let i = 1; while (this.lectureNames().indexOf('Lecture ' + i) >= 0) i++;
+    const box = this.openDialog({ title: 'Save this deck in ' + name, width: 1100, ok: 'Save', no: 'Not now', body: '<div class="td-body"><label class="td-fld" style="margin-bottom:16px"><span>Name</span><input id="hm-name" spellcheck="false" autocomplete="off" value="' + html(n === 'New lecture' ? 'Lecture ' + i : n) + '"></label><p>The deck on the screen is only in this browser. As a file in the folder ' + html(name) + ', it saves itself as you type.</p></div>',
+      done: () => { const t = q.value.trim(); if (!t) { this.tell('Give the deck a name.', true); q.focus(); return; } this.closeDialog(); this.saveInto(t); } }), q = box.querySelector('#hm-name');
+    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.dlg.done(); } });
+    q.focus(); q.select();
+  },
+  // Give the open deck a text file in the folder, under its own name or a new one
+  saveInto(name) { return this.alone(() => this.writeInto(name)); },
+  async writeInto(name) {
+    const n = this.lectureName, from = this.paths[n], stem = from ? from.replace(/\.(js|tex|html)$/i, '') : ((name || n).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '') || 'deck');
     let path = stem + '.txt'; const taken = (p) => Object.keys(this.assets).some((q) => q.toLowerCase() === p.toLowerCase());
     for (let k = 2; taken(path); k++) path = stem + '-' + k + '.txt';   // never write over another file
     const text = this.live();
@@ -7250,6 +7262,7 @@ Object.assign(Editor.prototype, {
     // from now on the deck goes by the name of its file
     const m = path.split('/').pop().replace(/\.txt$/, '');
     this.setAssets(await this.scan()); delete this.files[n]; delete this.paths[n]; this.paths[m] = path; this.files[m] = text;
+    if (!from && m !== n) { ['td-src:', 'td-file:', 'td-down:'].forEach((k) => store.removeItem(k + n)); await idb.rename(this.deckKey(n), this.deckKey(m)); }   // no second copy under the old name
     this.put('td-drafts', JSON.stringify(this.drafts().filter((x) => x !== n))); this.put('td-src:' + m, text); this.put('td-file:' + m, text); this.put('td-current', m); this.lectureName = m;
     this.known(); this.setState({ lecture: m }, () => { if (this.pickRef.current) this.pickRef.current.value = m; this.touched(); });
     this.say('saved as ' + this.folderName + '/' + path);
@@ -7297,13 +7310,21 @@ Object.assign(Editor.prototype, {
       this.useFolder(map);
     }); return; }
     let f; try { f = await window.showDirectoryPicker({ mode: 'readwrite', id: store.id }); } catch (e) { return; }
-    await this.connect(f);
+    await this.connect(f); this.setState({}, () => this.askHome());
   },
-  async connect(f) { await this.saveFile(); this.folder = f; this.folderName = f.name || 'open'; this.waiting = null; this.box = null; idb.set('folder:' + store.id, f); idb.set('box:' + store.id, null); await this.useFolder(await this.scan()); },
+  // The window gets the focus back when the folder window closes, and would look at the folder again (lookAgain) in the middle of a job
+  // that changes the list of files. While one runs, it does not look, and what a look under way has found no longer counts
+  async alone(job) { this.turn = (this.turn || 0) + 1; this.opening = true; try { return await job(); } finally { this.opening = false; } },
+  connect(f) {
+    return this.alone(async () => {
+      await this.saveFile(); this.folder = f; this.folderName = f.name || 'open'; this.waiting = null; this.box = null; idb.set('folder:' + store.id, f); idb.set('box:' + store.id, null);
+      await this.useFolder(await this.scan());
+    });
+  },
   async reconnect() {
     const f = this.waiting; if (!f) return;
     let ok = false; try { ok = await f.requestPermission({ mode: 'readwrite' }) === 'granted'; } catch (e) { }
-    if (ok) try { await this.connect(f); } catch (e) { this.folder = null; this.waiting = null; this.showHome(); this.say('that folder was moved or deleted'); } else this.say('the folder was not opened');
+    if (ok) try { await this.connect(f); this.setState({}, () => this.askHome()); } catch (e) { this.folder = null; this.waiting = null; this.showHome(); this.say('that folder was moved or deleted'); } else this.say('the folder was not opened');
   },
   async lastFolder() {
     // a deck that came in a zip is opened again with its pictures
@@ -7319,7 +7340,7 @@ Object.assign(Editor.prototype, {
     const d = await this.readDecks(), n = Object.keys(d.files).length;
     const was = this.lectureName; let mine = this.live();
     // a deck being worked on that has no file yet stays open beside those of the folder
-    const loose = was && d.files[was] === undefined && mine && mine !== this.files[was] && this.drafts().indexOf(was) < 0;
+    const loose = was && d.files[was] === undefined && mine && mine !== this.files[was] && mine !== this.stored('td-file:' + was) && this.drafts().indexOf(was) < 0;
     if (loose) this.put('td-drafts', JSON.stringify(this.drafts().concat([was])));
     this.files = d.files; this.paths = d.paths; this.known(); if (!n && !this.drafts().length) this.files['New lecture'] = window.Lecture.starter;
     const names = this.lectureNames(), last = this.stored('td-current'), keep = [was, last].find((x) => x && names.indexOf(x) >= 0) || names[0];
@@ -7330,22 +7351,28 @@ Object.assign(Editor.prototype, {
   async readFolder() { this.setAssets(await this.scan()); const d = await this.readDecks(); this.files = d.files; this.paths = d.paths; this.known(); },
   // Coming back to this window: look for figures exported again, new decks, and changes to this one
   async lookAgain() {
-    if (!this.folder || this.scanning || this.saving) return;
+    if (!this.folder || this.opening || this.scanning || this.saving) return;
     this.scanning = true;
     try {
-      const n = this.lectureName, p = this.paths[n], decks = () => Object.keys(this.assets).filter((x) => DECK.test(x)).join('\n'), before = decks();
-      const redraw = this.setAssets(await this.scan());
-      if (decks() !== before) { const keep = this.files[n]; const d = await this.readDecks(); this.files = d.files; this.paths = d.paths; if (this.files[n] !== undefined && keep !== undefined) this.files[n] = keep; this.known(); this.setState({}); }
+      const f = this.folder, turn = this.turn, n = this.lectureName, p = this.paths[n], moved = () => this.opening || this.turn !== turn || this.folder !== f || this.lectureName !== n, decks = () => Object.keys(this.assets).filter((x) => DECK.test(x)).join('\n'), before = decks();
+      const found = await this.scan(); if (moved()) return;   // another folder or deck was opened in the meantime
+      const redraw = this.setAssets(found);
+      if (decks() !== before) { const keep = this.files[n]; const d = await this.readDecks(); if (moved()) return; this.files = d.files; this.paths = d.paths; if (this.files[n] !== undefined && keep !== undefined) this.files[n] = keep; this.known(); this.stay(n); this.setState({}); }
       if (p && this.assets[p] && !this.clash) {
-        const d = this.deckFrom(p, await this.assets[p].file.text()), now = d && eol(d.source), mine = this.live();
+        const t = await this.assets[p].file.text(); if (moved()) return;
+        const d = this.deckFrom(p, t), now = d && eol(d.source), mine = this.live();
         if (d && now !== this.files[n]) {
-          if (mine === this.files[n]) { this.files[n] = now; this.put('td-file:' + n, now); await idb.keep(this.deckKey(n), mine, 'before a change made outside'); this.load(now, this.si); this.say('read again from ' + p + ', which was changed outside'); }
+          if (mine === this.files[n]) { await idb.keep(this.deckKey(n), mine, 'before a change made outside'); if (moved() || this.live() !== mine) return; this.files[n] = now; this.put('td-file:' + n, now); this.load(now, this.si); this.say('read again from ' + p + ', which was changed outside'); }
           else if (now !== mine) { this.clash = { name: n, text: now }; this.showHome(); if (this.state.editor && !this.dlg) this.openClash(); } else { this.files[n] = now; }
         }
       }
       if (redraw) this.mount();
-    } catch (e) { }
-    this.scanning = false; this.showHome();
+    } catch (e) { } finally { this.scanning = false; this.showHome(); }
+  },
+  // The deck on the screen has no file, or no longer has one: keep it in the list
+  stay(n) {
+    if (!n || this.files[n] !== undefined || this.drafts().indexOf(n) >= 0) return;
+    if (n === 'New lecture' && this.live() === window.Lecture.starter) this.files[n] = window.Lecture.starter; else this.setDrafts(this.drafts().concat([n]));
   },
   watchFolder() {
     E0.watchFolder.call(this);

@@ -227,7 +227,7 @@ Object.assign(Editor.prototype, {
     const d = this.dlg = Object.assign({ back: this.drawerHeight() }, o), host = this.dlgRef.current;
     if (d.back < 1000) this.setDrawer(true, 1080);
     host.innerHTML = '<div class="td" role="dialog" aria-label="' + html(o.title) + '" style="width:' + (o.width || 1760) + 'px"><div class="td-head"><span class="td-title">' + html(o.title) + '</span><span class="td-msg" role="status"></span><span class="td-sp"></span>' +
-      (o.ok ? '<button type="button" class="td-btn td-btn--primary" data-act="ok">' + html(o.ok) + '</button>' : '') + '<button type="button" class="td-btn" data-act="close">' + (o.ok ? 'Cancel' : 'Close') + '</button></div>' + o.body + '</div>';
+      (o.ok ? '<button type="button" class="td-btn td-btn--primary" data-act="ok">' + html(o.ok) + '</button>' : '') + '<button type="button" class="td-btn" data-act="close">' + (o.no || (o.ok ? 'Cancel' : 'Close')) + '</button></div>' + o.body + '</div>';
     const box = d.box = host.firstElementChild;
     box.style.maxHeight = (1080 - 168 - 24) + 'px';
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'close') this.closeDialog(); else if (!b.disabled) o.done(); });
