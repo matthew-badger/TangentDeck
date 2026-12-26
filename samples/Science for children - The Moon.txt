@@ -1,0 +1,188 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+% For children of about nine or ten. The last slide has notes for the teacher.
+\tangentdeck{0.1}
+\title{Why Does the Moon Change Shape?}
+\author{Your name}
+\date{A sample lesson}
+\footer{none}
+\begin{theme}{playroom}
+base = tangent
+font.text = Source Sans 3
+font.title = Source Sans 3
+title.align = center
+title.scale = 1.05
+background = #D9F3EA
+ink = #14294B
+muted = #40557A
+title = #C2321B
+heading = #C2321B
+kicker = #40557A
+accent = #C2321B
+alert = #C2321B
+bullet = #C2321B
+divider.fill = #14294B
+divider.text = #FFFFFF
+c1 = #14539E
+c2 = #B4400A
+c3 = #7E2C86
+c4 = #0B6245
+note.fill = #FFFFFF
+question.fill = #FFFFFF
+plot.grid = #B4DDD0
+tray = #40557A
+progress = #C2321B
+\end{theme}
+\theme{playroom}
+
+\titleslide
+
+\slide[align=center, scale=2.1, valign=center]{}
+Draw the Moon
+
+\slide[align=center, scale=1.9]{All of These Are the Moon}
+\begin{js}[size=1680x520, alt="Seven pictures of the Moon in a dark sky: a thin crescent, a half, almost full, full, almost full again, the other half, and a thin crescent the other way"]
+const moon = (x, y, r, p) => { const c = Math.cos(2 * Math.PI * p), s = p < 0.5 ? 1 : -1; ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); for (let k = 0; k <= 60; k++) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * r * Math.cos(a), y + r * Math.sin(a)); } for (let k = 60; k >= 0; k--) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill(); };
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill();
+[0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88].forEach((p, k) => moon(w * (k + 0.5) / 7, h / 2, 104, p));
+\end{js}
+Does the Moon really change shape?
+
+\slide[align=center, scale=1.9]{The Moon Is a Ball}
+\begin{js}[size=1680x560, alt="The Moon as a gray ball with craters, turning slowly"]
+if (!state.c) { let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647; state.c = Array.from({ length: 34 }, () => [R() * 2 * Math.PI, Math.asin(2 * R() - 1), 0.05 + 0.13 * R() * R()]); }
+onFrame((t) => {
+  const T = Math.min(t, 20) * 0.25, x0 = w / 2, y0 = h / 2, r = 255; ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill();
+  ctx.fillStyle = '#D9D4C5'; ctx.beginPath(); ctx.arc(x0, y0, r, 0, 2 * Math.PI); ctx.fill();
+  state.c.forEach(([a, b, q]) => { const z = Math.cos(b) * Math.cos(a + T); if (z <= 0.05) return; const x = Math.cos(b) * Math.sin(a + T), y = Math.sin(b); ctx.save(); ctx.beginPath(); ctx.arc(x0, y0, r, 0, 2 * Math.PI); ctx.clip(); ctx.translate(x0 + r * x, y0 - r * y); ctx.rotate(Math.atan2(-y, x)); ctx.scale(z, 1); ctx.fillStyle = '#B4AE9C'; ctx.beginPath(); ctx.arc(0, 0, r * q, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); });
+});
+\end{js}
+A ball does not change its shape
+
+\slide[align=center, scale=1.9]{The Moon Has No Lamp}
+\begin{js}[size=1680x560, hint="Drag the Sun", alt="The Sun can be dragged around the Moon. The half of the Moon that faces the Sun is always bright"]
+if (state.a === undefined) state.a = Math.PI; const a = state.a, x0 = w / 2, y0 = h / 2, sx = x0 + 660 * Math.cos(a), sy = y0 + 200 * Math.sin(a), b = Math.atan2(sy - y0, sx - x0);
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill();
+ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x0, y0, 150, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); ctx.arc(x0, y0, 150, b - Math.PI / 2, b + Math.PI / 2); ctx.fill();
+ctx.strokeStyle = '#FFC531'; ctx.lineWidth = 8; ctx.lineCap = 'round'; for (let k = 0; k < 12; k++) { const u = k * Math.PI / 6; ctx.beginPath(); ctx.moveTo(sx + 78 * Math.cos(u), sy + 78 * Math.sin(u)); ctx.lineTo(sx + 98 * Math.cos(u), sy + 98 * Math.sin(u)); ctx.stroke(); }
+ctx.fillStyle = '#FFC531'; ctx.beginPath(); ctx.arc(sx, sy, 62, 0, 2 * Math.PI); ctx.fill();
+onPointer((p) => { if (p.down) { state.a = Math.atan2((p.y - y0) / 200, (p.x - x0) / 660); redraw(); } });
+\end{js}
+The Sun shines on it
+
+\slide[align=center, scale=2.1, valign=center]{}
+How much of the Moon is bright?
+
+\pause
+\accent{Always half}
+
+\slide[align=center, scale=2.1, valign=center]{}
+Then what changes?
+
+\pause
+\accent{Where we look from}
+
+\slide[align=center, scale=1.7]{Move the Moon Around Us}
+\begin{js}[size=1680x690, hint="Drag the Moon", alt="Left: the Moon goes around the Earth, with sunlight coming from the right. Right: what we see from the Earth. The Moon can be dragged all the way around"]
+const moon = (x, y, r, p) => { const c = Math.cos(2 * Math.PI * p), s = p < 0.5 ? 1 : -1; ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); for (let k = 0; k <= 60; k++) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * r * Math.cos(a), y + r * Math.sin(a)); } for (let k = 60; k >= 0; k--) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill(); };
+if (state.p === undefined) state.p = 0.15; const p = state.p, x0 = 430, y0 = h / 2, R = 262, mx = x0 + R * Math.cos(2 * Math.PI * p), my = y0 - R * Math.sin(2 * Math.PI * p);
+const half = (x, y, r, dark, light) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = light; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2); ctx.fill(); };
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, 1000, h, 40); ctx.fill(); ctx.beginPath(); ctx.roundRect(1040, 0, w - 1040, h, 40); ctx.fill();
+ctx.strokeStyle = '#FFC531'; ctx.fillStyle = '#FFC531'; ctx.lineWidth = 7; ctx.lineCap = 'round'; for (let k = 0; k < 6; k++) { const y = 70 + k * (h - 140) / 5; ctx.beginPath(); ctx.moveTo(965, y); ctx.lineTo(850, y); ctx.moveTo(872, y - 16); ctx.lineTo(850, y); ctx.lineTo(872, y + 16); ctx.stroke(); }
+ctx.setLineDash([6, 16]); ctx.strokeStyle = '#7F8DB3'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x0, y0, R, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+half(x0, y0, 74, '#1D3F73', '#4FA3E0'); half(mx, my, 50, '#4A5678', '#FFF3C4');
+const put = (t, x, y, c, z) => { ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = c; ctx.fillText(t, x, y); }; put('us', x0, y0 + 12, '#FFFFFF', 36); put('We see', 1380, 74, '#FFFFFF', 44); moon(1380, h / 2 + 30, 215, p);
+onPointer((q) => { if (q.down) { state.p = ((Math.atan2(y0 - q.y, q.x - x0) / (2 * Math.PI)) % 1 + 1) % 1; redraw(); } });
+\end{js}
+
+\slide[align=center, scale=1.45]{Three Puzzles}
+\begin{js}[size=1680x660, hint="Drag the Moon, then let go", alt="The same picture again, with a puzzle: move the Moon until we see a full Moon, then a half Moon, then no Moon at all. A star appears for each one"]
+const moon = (x, y, r, p) => { const c = Math.cos(2 * Math.PI * p), s = p < 0.5 ? 1 : -1; ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); for (let k = 0; k <= 60; k++) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * r * Math.cos(a), y + r * Math.sin(a)); } for (let k = 60; k >= 0; k--) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill(); };
+if (state.p === undefined) { state.p = 0.12; state.n = 0; } const p = state.p, x0 = 430, y0 = h / 2, R = 250, mx = x0 + R * Math.cos(2 * Math.PI * p), my = y0 - R * Math.sin(2 * Math.PI * p);
+const Q = [['Make a full Moon', (v) => Math.abs(v - 0.5) < 0.03], ['Make a half Moon', (v) => Math.abs(v - 0.25) < 0.02 || Math.abs(v - 0.75) < 0.02], ['Make the Moon disappear', (v) => v < 0.02 || v > 0.98]];
+const half = (x, y, r, dark, light) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = light; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2); ctx.fill(); };
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, 1000, h, 40); ctx.fill(); ctx.beginPath(); ctx.roundRect(1040, 0, w - 1040, h, 40); ctx.fill();
+ctx.strokeStyle = '#FFC531'; ctx.lineWidth = 7; ctx.lineCap = 'round'; for (let k = 0; k < 6; k++) { const y = 70 + k * (h - 140) / 5; ctx.beginPath(); ctx.moveTo(965, y); ctx.lineTo(850, y); ctx.moveTo(872, y - 16); ctx.lineTo(850, y); ctx.lineTo(872, y + 16); ctx.stroke(); }
+ctx.setLineDash([6, 16]); ctx.strokeStyle = '#7F8DB3'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x0, y0, R, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+half(x0, y0, 74, '#1D3F73', '#4FA3E0'); half(mx, my, 50, '#4A5678', '#FFF3C4');
+const put = (t, x, y, c, z) => { ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = c; ctx.fillText(t, x, y); }; put('us', x0, y0 + 12, '#FFFFFF', 36); moon(1380, h / 2 - 10, 170, p);
+put(state.n < 3 ? Q[state.n][0] : 'You did it!', 1380, 78, '#FFFFFF', 48); for (let k = 0; k < 3; k++) put('\u2605', 1260 + 120 * k, h - 40, k < state.n ? '#FFC531' : '#33405F', 96);
+onPointer((q) => { if (q.down) { state.p = ((Math.atan2(y0 - q.y, q.x - x0) / (2 * Math.PI)) % 1 + 1) % 1; redraw(); } if (q.type === 'up' && state.n < 3 && Q[state.n][1](state.p)) { state.n++; redraw(); } });
+\end{js}
+
+\slide[align=center, scale=1.75]{One Trip Takes About a Month}
+\begin{js}[still=10, size=1680x560, hint="Click to watch it again", alt="A calendar of thirty small Moons, one for each night. They light up one after another, growing to a full Moon in the middle and shrinking again"]
+const moon = (x, y, r, p, on) => { const c = Math.cos(2 * Math.PI * p), s = p < 0.5 ? 1 : -1; ctx.globalAlpha = on ? 1 : 0.16; ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); for (let k = 0; k <= 40; k++) { const a = Math.PI * (k / 40 - 0.5); ctx.lineTo(x + s * r * Math.cos(a), y + r * Math.sin(a)); } for (let k = 40; k >= 0; k--) { const a = Math.PI * (k / 40 - 0.5); ctx.lineTo(x + s * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill(); ctx.globalAlpha = 1; };
+onFrame((t) => { const n = Math.min(30, Math.floor(t * 4) + 1); ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill(); for (let k = 0; k < 30; k++) { const x = w * ((k % 10) + 0.5) / 10, y = h * (Math.floor(k / 10) + 0.5) / 3; moon(x, y, 66, k / 29.53, k < n); } });
+onPointer((p) => { if (p.type === 'down') redraw(); });
+\end{js}
+A little more than $29$ days, and it starts again
+
+\slide[scale=1.85]{Try It Yourself}
+\begin{enumerate}
+\item Put one bright lamp in a dark room
+\item Hold a ball in front of you. The ball is the Moon, and \accent{your head is the Earth}
+\item Turn around slowly. Keep looking at the ball
+\end{enumerate}
+
+\slide[align=center, scale=2, valign=center]{True or False?}
+The shadow of the Earth makes the Moon's shape
+
+\pause
+\accent{False!}
+
+\slide[align=center, scale=1.65]{Our Shadow Points Away From the Sun}
+\begin{js}[size=1680x560, alt="The Sun on the right, the Earth in the middle with its shadow pointing left, and a crescent Moon on the side of the Sun, far from the shadow"]
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill(); const y0 = h / 2, x0 = 760;
+const half = (x, y, r, dark, light) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = light; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2); ctx.fill(); };
+ctx.fillStyle = '#3A4568'; ctx.beginPath(); ctx.moveTo(x0, y0 - 80); ctx.lineTo(40, y0 - 34); ctx.lineTo(40, y0 + 34); ctx.lineTo(x0, y0 + 80); ctx.fill();
+half(x0, y0, 80, '#1D3F73', '#4FA3E0'); half(1010, 105, 46, '#4A5678', '#FFF3C4'); ctx.fillStyle = '#FFC531'; ctx.beginPath(); ctx.arc(1545, y0, 96, 0, 2 * Math.PI); ctx.fill();
+const put = (t, x, y, c) => { ctx.font = '600 44px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = c; ctx.fillText(t, x, y); }; put('our shadow', 320, y0 + 16, '#FFFFFF'); put('us', x0, y0 + 15, '#FFFFFF'); put('thin Moon', 1190, 120, '#FFFFFF'); put('Sun', 1545, y0 + 15, '#14294B');
+\end{js}
+A thin Moon is on the \accent{other side}
+
+\slide[align=center, scale=1.45]{But Sometimes the Moon Flies Through It}
+\begin{js}[still=4.5, size=1680x560, hint="Click to watch it again", alt="The Moon crosses the shadow of the Earth from left to right and turns dark red inside it"]
+onFrame((t) => {
+  const u = Math.min(1, t / 9), x = 180 + u * (w - 360), y = h / 2 + 60 - 60 * u, X = w / 2, r = 100, R = 270; ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill();
+  ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.clip(); ctx.fillStyle = '#8F3A24'; ctx.beginPath(); ctx.arc(X, h / 2, R, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  ctx.setLineDash([8, 14]); ctx.strokeStyle = '#7F8DB3'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X, h / 2, R, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+});
+onPointer((p) => { if (p.type === 'down') redraw(); });
+\end{js}
+That is a \accent{lunar eclipse}. It lasts a few hours, and it can only happen at a full Moon
+
+\slide[align=center, scale=1.5]{Every Shape Has a Name}
+\begin{js}[size=1680x640, alt="Eight Moons with their names: new Moon, waxing crescent, first quarter, waxing gibbous, full Moon, waning gibbous, last quarter, waning crescent"]
+const moon = (x, y, r, p) => { const c = Math.cos(2 * Math.PI * p), s = p < 0.5 ? 1 : -1; ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); for (let k = 0; k <= 60; k++) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * r * Math.cos(a), y + r * Math.sin(a)); } for (let k = 60; k >= 0; k--) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * c * r * Math.cos(a), y + r * Math.sin(a)); } if (p > 0.001) ctx.fill(); };
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill();
+['new Moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full Moon', 'waning gibbous', 'last quarter', 'waning crescent'].forEach((n, k) => { const x = w * ((k % 4) + 0.5) / 4, y = k < 4 ? 130 : 440; moon(x, y, 95, k / 8 + (k % 2 ? (k < 4 ? (k === 1 ? 0.01 : 0) : 0) : 0)); ctx.font = '600 40px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.fillText(n, x, y + 150); });
+\end{js}
+\accent{Waxing} means growing. \accent{Waning} means shrinking
+
+\slide[align=center, scale=1.7]{What Comes Next?}
+\begin{js}[size=1680x560, frames=2, alt="Three Moons growing from a crescent to almost full, and a question mark. At the next step, the question mark becomes a full Moon"]
+const moon = (x, y, r, p) => { const c = Math.cos(2 * Math.PI * p), s = p < 0.5 ? 1 : -1; ctx.fillStyle = '#33405F'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFF3C4'; ctx.beginPath(); for (let k = 0; k <= 60; k++) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * r * Math.cos(a), y + r * Math.sin(a)); } for (let k = 60; k >= 0; k--) { const a = Math.PI * (k / 60 - 0.5); ctx.lineTo(x + s * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill(); };
+ctx.fillStyle = '#101A35'; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 40); ctx.fill(); [0.125, 0.25, 0.375].forEach((p, k) => moon(w * (k + 0.5) / 4, h / 2, 150, p));
+if (local < 1) { ctx.font = '600 260px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = '#FFC531'; ctx.fillText('?', w * 7 / 8, h / 2 + 92); } else moon(w * 7 / 8, h / 2, 150, 0.5);
+\end{js}
+Tell a neighbor before we look
+
+\slide[scale=1.75, valign=center]{Your Moon Book}
+Look for the Moon for seven days. Look in the daytime too, but \alert{never at the Sun}
+
+Draw what you see each time
+
+\accent{Is it growing or shrinking?}
+
+\appendix
+\slide[scale=0.95]{For the Teacher}
+\begin{itemize}
+\item Several slides have only a question. Let the children talk before you go on
+\item The pictures show the Moon as people see it north of the tropics. South of them it looks turned around, and it grows from the left
+\item The Moon is often up in the daytime. Remind the children that looking at the Sun can hurt their eyes, even for a moment
+\item From one new Moon to the next takes $29.5$ days on average
+\item The slide that compares the Sun, the Earth, and the Moon is not to scale. The Moon is about $30$ Earths away, and the Sun is about $400$ times farther than the Moon
+\item Why is there no eclipse at every full Moon? The path of the Moon is tilted, and most months it passes above or below the shadow
+\item For the ball and lamp, hold the ball a little above your head. Otherwise your own shadow makes an eclipse
+\end{itemize}

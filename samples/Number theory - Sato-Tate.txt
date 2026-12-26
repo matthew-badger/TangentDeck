@@ -1,0 +1,275 @@
+% A sample research talk for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+\tangentdeck{0.1}
+\title{A Semicircle in the Primes}
+\course{Number Theory Seminar}
+\author{Your name}
+\date{A sample research talk on the Sato--Tate theorem}
+\copyright{© 2026 Your name}
+\theme{parchment}
+
+\titleslide
+
+\slide{Elliptic Curves}
+\begin{columns}[4 8]
+$$E\colon\ y^2=x^3+ax+b$$
+Take integers $a$ and $b$ with
+$$4a^3+27b^2\neq0$$
+so that the curve has no corner and no crossing
+
+Together with one point at infinity, the points of $E$ form a group: three points on a line add up to zero
+\columnbreak
+\begin{js}[size=1060x640, sliders="a=-5:5:-1:1, b=-5:5:1:1", hint="Move the sliders to change the curve", alt="The real points of the curve y squared = x cubed + a x + b, for a and b set by sliders"]
+const { a, b } = input, f = (x) => x * x * x + a * x + b, g = axes({ x: [-4, 5], y: [-4, 4] });
+let part = []; const done = () => { if (part.length > 1) { g.path(part.map((q) => [q[0], q[1]]), { width: 6 }); g.path(part.map((q) => [q[0], -q[1]]), { width: 6 }); } part = []; };
+let last = null;
+for (let k = 0; k <= 6000; k++) { const x = -4 + 9 * k / 6000, v = f(x); if (v >= 0) { if (!part.length && last !== null) part.push([x, 0]); part.push([x, Math.sqrt(v)]); } else { if (part.length) part.push([x, 0]); done(); } last = v; }
+done(); const D = 4 * a ** 3 + 27 * b * b;
+g.text('y\u00b2 = x\u00b3' + (a ? (a < 0 ? ' \u2212 ' : ' + ') + (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'x' : '') + (b ? (b < 0 ? ' \u2212 ' : ' + ') + Math.abs(b) : ''), -5.6, 3.6, { size: 34 });
+if (!D) g.text('singular: not an elliptic curve', -5.6, 3, { color: 'alert' });
+\end{js}
+\end{columns}
+
+\slide{The Same Equation Modulo a Prime}
+\begin{columns}[4 8]
+Now let $x$ and $y$ be integers modulo $p$, and count the solutions of
+$$y^2\equiv x^3-x+1\pmod p$$
+Let $N_p$ be the number of solutions $(x,y)$, plus $1$ for the point at infinity
+
+\begin{question}
+How does $N_p$ compare with $p+1$?
+\end{question}
+\columnbreak
+\begin{js}[size=1060x700, sliders="prime=3:40:10:1", hint="Move through the primes", alt="The solutions of y squared = x cubed - x + 1 modulo a prime p, as dots in a p by p square, with their number compared to p + 1"]
+const P = []; for (let n = 2; P.length < 40; n++) if (P.every((q) => n % q)) P.push(n);
+const p = P[input.prime - 1], S = 640, c = S / p, sq = Array.from({ length: p }, () => []); for (let y = 0; y < p; y++) sq[y * y % p].push(y);
+ctx.strokeStyle = colors.axis; ctx.lineWidth = 3; ctx.strokeRect(20, 30, S, S);
+if (p < 60) { ctx.strokeStyle = colors.grid; ctx.lineWidth = 1.5; for (let k = 1; k < p; k++) { ctx.beginPath(); ctx.moveTo(20 + k * c, 30); ctx.lineTo(20 + k * c, 30 + S); ctx.moveTo(20, 30 + k * c); ctx.lineTo(20 + S, 30 + k * c); ctx.stroke(); } }
+let N = 1; ctx.fillStyle = colors.curve;
+for (let x = 0; x < p; x++) for (const y of sq[(((x * x - 1) * x + 1) % p + p) % p]) { N++; ctx.beginPath(); ctx.arc(20 + (x + 0.5) * c, 30 + S - (y + 0.5) * c, Math.max(4, Math.min(15, c * 0.36)), 0, 2 * Math.PI); ctx.fill(); }
+const say = (t, y, col, z) => { ctx.font = (z || 34) + "px 'JetBrains Mono', monospace"; ctx.fillStyle = colors[col]; ctx.textAlign = 'left'; ctx.fillText(t, 700, y); }, e = p + 1 - N;
+say('p = ' + p, 90, 'ink', 44); say('N = ' + N, 190, 'c1'); say('p + 1 = ' + (p + 1), 240, 'ink'); say('difference', 340, 'c2'); say('p + 1 \u2212 N = ' + String(e).replace('-', '\u2212'), 390, 'c2'); if (p === 23) say('p = 23 is a bad prime', 480, 'alert', 26);
+\end{js}
+\end{columns}
+
+\slide[scale=1.4]{By Hand: $p=7$}
+Count the solutions of $y^2\equiv x^3-x+1\pmod7$. The squares modulo $7$ are $0,1,2,4$
+\begin{table}
+$x$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$
+$x^3-x+1$ & $1$ & $1$ & $0$ & $4$ & $5$ & $2$ & $1$
+Solutions $y$ & $\pm1$ & $\pm1$ & $0$ & $\pm2$ & \alert{none} & $\pm3$ & $\pm1$
+How many & $2$ & $2$ & $1$ & $2$ & $0$ & $2$ & $2$
+\end{table}
+There are $11$ solutions. With the point at infinity, $N_7=\textcolor{c1}{12}$, against $p+1=8$
+
+\slide[label=points]{How Many Points Should There Be?}
+\begin{columns}[1 1]
+For each $x$, the equation $y^2\equiv f(x)$ has two solutions or none, about half the time each. That suggests
+$$N_p\approx p+1$$
+Name the error
+$$\textcolor{c2}{a_p}=p+1-N_p$$
+If the signs were $p$ coin tosses, $\textcolor{c2}{a_p}$ would have size about $\sqrt p$
+\columnbreak
+\begin{theorem}{Hasse, 1930s}
+$|\textcolor{c2}{a_p}|\le2\sqrt p$ for every prime $p$ of good reduction. \goto{hasse}{Why}
+\end{theorem}
+Divide by the bound to get a number in $[-1,1]$
+$$\textcolor{c1}{x_p}=\frac{\textcolor{c2}{a_p}}{2\sqrt p}$$
+\begin{question}
+Fix the curve and let $p$ run over all primes. How are the numbers $\textcolor{c1}{x_p}$ spread over $[-1,1]$?
+\end{question}
+\end{columns}
+
+\slide{Hasse's Bound, Prime by Prime}
+Each dot is one prime $p$ for the curve $y^2=x^3-x+1$, at height $\textcolor{c2}{a_p}$
+\begin{js}[size=1640x640, alt="The numbers a_p for the primes up to 5000. They fill the region between the curves plus and minus 2 times the square root of p and never leave it"]
+const M = 5000, g = axes({ x: [-60, M + 60], y: [-155, 155], equal: false, ticks: false }), mark = new Uint8Array(M + 1), two = (x) => 2 * Math.sqrt(Math.max(0, x));
+g.curve(two, { from: 0, color: 'c1', width: 5 }); g.curve((x) => -two(x), { from: 0, color: 'c1', width: 5 });
+for (let p = 2; p <= M; p++) {
+  if (mark[p]) continue; for (let k = p * p; k <= M; k += p) mark[k] = 1; if (p === 2 || p === 23) continue;
+  const chi = new Int8Array(p).fill(-1); chi[0] = 0; for (let y = 1; y <= p >> 1; y++) chi[y * y % p] = 1;
+  let s = 0; for (let x = 0; x < p; x++) s -= chi[(((x * x - 1) % p) * x + 1 + p) % p];
+  g.dot(p, s, { color: 'c2', r: 5 });
+}
+g.text('2\u221ap', 4450, 146, { color: 'c1', size: 34 }); g.text('\u22122\u221ap', 4430, -146, { color: 'c1', size: 34 }); g.text('p = 5000', 4990, 0, { align: 'right', dy: 26, size: 28 });
+\end{js}
+
+\section{The shape of the error}
+
+\slide{Watch the Shape Appear}
+\begin{columns}[4 8]
+A histogram of $\textcolor{c1}{x_p}$ over the primes $p\le X$
+
+\pause
+The curve is a \textcolor{c2}{semicircle}, scaled to have area $1$
+
+\begin{question}
+Try other curves. Then try $a=-1$, $b=0$
+\end{question}
+\columnbreak
+\begin{js}<0->[size=1060x620, sliders="X=200:12000:1000:200, a=-5:5:-1:1, b=-5:5:1:1", hint="Raise $X$ to count more primes", alt="A histogram of the normalized errors x_p for the primes up to X. For most curves it fills in a semicircle as X grows. For a = -1 and b = 0 it has a tall spike at zero instead"]
+const { X, a, b } = input, D = 4 * a ** 3 + 27 * b * b, key = a + ',' + b;
+if (state.key !== key) { state.key = key; state.p = []; state.x = []; state.top = 1; }
+if (!state.primes) { const M = 12000, m = new Uint8Array(M + 1); state.primes = []; for (let p = 2; p <= M; p++) if (!m[p]) { state.primes.push(p); for (let k = p * p; k <= M; k += p) m[k] = 1; } }
+if (D) for (const p of state.primes) {   // count points only for the primes not yet done
+  if (p > X) break; if (p <= state.top) continue; state.top = p; if (p < 5 || D % p === 0) continue;
+  const chi = new Int8Array(p).fill(-1); chi[0] = 0; for (let y = 1; y <= p >> 1; y++) chi[y * y % p] = 1;
+  let s = 0; for (let x = 0; x < p; x++) { const v = ((x * x + a) % p * x + b) % p; s -= chi[v < 0 ? v + p : v]; }
+  state.p.push(p); state.x.push(s / (2 * Math.sqrt(p)));
+}
+const g = axes({ x: [-1.12, 1.12], y: [-0.13, 1.25], equal: false, ticks: false }), B = 25, bins = new Array(B).fill(0); let n = 0;
+state.x.forEach((v, k) => { if (state.p[k] <= X) { n++; bins[Math.min(B - 1, Math.floor((v + 1) / 2 * B))]++; } });
+bins.forEach((c, k) => { const u = -1 + 2 * k / B, v = u + 2 / B, d = n ? c / n * B / 2 : 0; g.path([[u, 0], [u, d], [v, d], [v, 0]], { fill: 'c1', color: 'c1', width: 2, alpha: 0.35, close: true }); });
+if (local >= 1) g.curve((x) => 2 / Math.PI * Math.sqrt(Math.max(0, 1 - x * x)), { from: -1, to: 1, color: 'c2', width: 7 });
+[-1, 0, 1].forEach((k) => g.text(String(k).replace('-', '\u2212'), k, 0, { size: 28, color: 'text', align: 'center', dy: 26 }));
+if (D) g.text(n + ' primes', -1.08, 1.17, { size: 34 }); else g.text('singular: not an elliptic curve', -1.08, 1.17, { color: 'alert', size: 32 });
+\end{js}
+\end{columns}
+
+\slide{The Theorem}
+\begin{theorem}{Sato--Tate}
+Let $E$ be an elliptic curve over $\mathbb{Q}$ without complex multiplication. For $-1\le\alpha<\beta\le1$, the proportion of primes $p\le X$ with $\alpha\le x_p\le\beta$ tends to
+$$\frac{2}{\pi}\int_\alpha^\beta\sqrt{1-t^2}\,dt\quad\text{as }X\to\infty$$
+\end{theorem}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{Around 1960}
+Sato finds the shape in numerical experiments, and Tate is led to it independently by theory
+\end{box}
+\columnbreak
+\begin{box}[color=c4]{2008 to 2011}
+Clozel, Harris, Shepherd-Barron, and Taylor prove it when $E$ has a prime of multiplicative reduction. With Barnet-Lamb and Geraghty the proof is complete
+\end{box}
+\end{columns}
+
+\slide[label=why]{Why a Semicircle?}
+\begin{columns}[5 7]
+Hasse's bound lets us write $x_p=\cos\theta_p$, and
+$$a_p=\sqrt p\left(e^{i\theta_p}+e^{-i\theta_p}\right)$$
+is $\sqrt p$ times the trace of a matrix in $\mathrm{SU}(2)$
+
+\begin{box}[color=c2]{Guess}
+The matrices behave like random elements of $\mathrm{SU}(2)$
+\end{box}
+That group is the sphere $S^3$, and half the trace is the first coordinate. \goto{sphere}{The computation}
+\columnbreak
+\begin{js}[size=940x640, sliders="N=100:20000:500:100", hint="Raise $N$", alt="A histogram of the first coordinates of N random points on the three-dimensional sphere. It fills in the same semicircle"]
+let seed = 2024; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, normal = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
+const N = input.N, B = 25, bins = new Array(B).fill(0);
+for (let k = 0; k < N; k++) { const q = [normal(), normal(), normal(), normal()]; bins[Math.min(B - 1, Math.floor((q[0] / Math.hypot(...q) + 1) / 2 * B))]++; }
+const g = axes({ x: [-1.12, 1.12], y: [-0.13, 1.0], equal: false, ticks: false });
+bins.forEach((c, k) => { const u = -1 + 2 * k / B, v = u + 2 / B, d = c / N * B / 2; g.path([[u, 0], [u, d], [v, d], [v, 0]], { fill: 'c4', color: 'c4', width: 2, alpha: 0.35, close: true }); });
+g.curve((x) => 2 / Math.PI * Math.sqrt(Math.max(0, 1 - x * x)), { from: -1, to: 1, color: 'c2', width: 7 });
+[-1, 0, 1].forEach((k) => g.text(String(k).replace('-', '\u2212'), k, 0, { size: 28, color: 'text', align: 'center', dy: 26 })); g.text(N + ' random matrices', -1.08, 0.93, { size: 32 });
+\end{js}
+\end{columns}
+
+\section{The proof, and what is left}
+
+\slide[label=proof]{What Has to Be Proved}
+\begin{columns}[1 1]
+Test the spread against the characters of $\mathrm{SU}(2)$
+$$U_m(\cos\theta)=\frac{\sin\,(m+1)\theta}{\sin\theta}$$
+By \goto{weyl}{Weyl's criterion}, the theorem holds if and only if for every $m\ge1$
+$$\frac{1}{\pi(X)}\sum_{p\le X}U_m(\cos\theta_p)\to0$$
+\columnbreak
+\begin{box}[color=c3]{Serre's reformulation}
+This follows if each symmetric power $L$-function
+$$L(\mathrm{Sym}^mE,s)\qquad m\ge1$$
+continues to the edge of its region of convergence and has no zero there
+\end{box}
+\begin{itemize}
+\item $m=1$: the modularity of $E$ (Wiles, Taylor--Wiles, Breuil--Conrad--Diamond--Taylor)
+\item Larger $m$: \textcolor{c3}{potential automorphy}, the heart of the proof
+\end{itemize}
+\end{columns}
+
+\slide{The Exception: $y^2=x^3-x$}
+\begin{columns}[1 1]
+This curve has an extra symmetry, $(x,y)\mapsto(-x,iy)$, called \textcolor{c2}{complex multiplication}
+\begin{proposition}{}
+If $p\equiv3\pmod 4$, then $a_p=0$
+\end{proposition}
+\begin{proof}
+Put $f(x)=x^3-x$, so $f(-x)=-f(x)$. For such $p$, $-1$ is not a square. If $f(x)\neq0$, then exactly one of $f(x)$ and $f(-x)$ is a square. Pairing $x$ with $-x$ gives $N_p=p+1$
+\end{proof}
+\columnbreak
+\begin{js}[size=800x600, alt="The histogram for y squared = x cubed - x. Half of the primes sit at 0, and the others pile up toward -1 and 1"]
+const M = 8000, m = new Uint8Array(M + 1), B = 25, bins = new Array(B).fill(0); let n = 0;
+for (let p = 2; p <= M; p++) {
+  if (m[p]) continue; for (let k = p * p; k <= M; k += p) m[k] = 1; if (p < 3) continue;
+  let s = 0; if (p % 4 === 1) { const chi = new Int8Array(p).fill(-1); chi[0] = 0; for (let y = 1; y <= p >> 1; y++) chi[y * y % p] = 1; for (let x = 0; x < p; x++) s -= chi[(x * x + p - 1) % p * x % p]; }
+  n++; bins[Math.min(B - 1, Math.floor((s / (2 * Math.sqrt(p)) + 1) / 2 * B))]++;
+}
+const g = axes({ x: [-1.12, 1.12], y: [-0.13, 1.35], equal: false, ticks: false });
+bins.forEach((c, k) => { const u = -1 + 2 * k / B, v = u + 2 / B, d = c / n * B / 2; g.path([[u, 0], [u, d], [v, d], [v, 0]], { fill: 'c1', color: 'c1', width: 2, alpha: 0.35, close: true }); });
+g.curve((x) => (Math.abs(x) >= 0.999 ? NaN : 0.5 / (Math.PI * Math.sqrt(1 - x * x))), { color: 'c2', width: 6 });
+[-1, 0, 1].forEach((k) => g.text(String(k).replace('-', '\u2212'), k, 0, { size: 28, color: 'text', align: 'center', dy: 26 })); g.text('half of them', 0.08, 1.24, { size: 28, color: 'c1' });
+\end{js}
+The other primes follow Hecke's law: the angles $\theta_p$ are spread evenly
+\end{columns}
+
+\slide{What We Do Not Know}
+\begin{columns}[1 1]
+\begin{conjecture}{Lang--Trotter, 1976}
+For $E$ without complex multiplication, the number of primes $p\le X$ with $a_p=0$ is asymptotic to
+$$C_E\,\frac{\sqrt X}{\log X}$$
+\end{conjecture}
+Elkies (1987) proved that there are infinitely many such primes. The rate is open
+\columnbreak
+\begin{openproblem}{Other number fields}
+The theorem also holds for elliptic curves over totally real fields and over CM fields
+
+Does it hold over every number field?
+\end{openproblem}
+\end{columns}
+\begin{box}[color=c2]{The picture to remember}
+Count solutions modulo $p$ on one fixed curve. The errors look like traces of random matrices
+\end{box}
+
+\slide[scale=0.92]{References}
+\begin{itemize}
+\item L. Clozel, M. Harris, R. Taylor, \emph{Automorphy for some $\ell$-adic lifts of automorphic mod $\ell$ Galois representations}, Publ. Math. IHES 108 (2008)
+\item R. Taylor, \emph{Automorphy for some $\ell$-adic lifts of automorphic mod $\ell$ Galois representations. II}, Publ. Math. IHES 108 (2008)
+\item M. Harris, N. Shepherd-Barron, R. Taylor, \emph{A family of Calabi--Yau varieties and potential automorphy}, Ann. of Math. 171 (2010)
+\item T. Barnet-Lamb, D. Geraghty, M. Harris, R. Taylor, \emph{A family of Calabi--Yau varieties and potential automorphy II}, Publ. RIMS 47 (2011)
+\item S. Lang, H. Trotter, \emph{Frobenius Distributions in $\mathrm{GL}_2$-Extensions}, Springer (1976)
+\item J.-P. Serre, \emph{Abelian $\ell$-adic Representations and Elliptic Curves}, Benjamin (1968)
+\item N. Elkies, \emph{The existence of infinitely many supersingular primes for every elliptic curve over $\mathbb{Q}$}, Invent. Math. 89 (1987)
+\end{itemize}
+
+\appendix
+\slide[label=hasse]{Why $|a_p|\le2\sqrt p$}
+Work with $E$ over $\mathbb{F}_p$. The Frobenius map $\phi(x,y)=(x^p,y^p)$ sends $E$ to itself, and it fixes exactly the points counted by $N_p$
+
+\begin{itemize}
+\item The map $1-\phi$ is separable, and its kernel is the set of fixed points. Thus, $\deg(1-\phi)=N_p$
+\item The degree is a quadratic form on the endomorphisms of $E$, with $\deg(1)=1$ and $\deg(\phi)=p$. Its value at $1-\phi$ fixes the cross term
+$$\deg(r-s\phi)=r^2-\textcolor{c2}{a_p}\,rs+p\,s^2\qquad a_p=p+1-N_p$$
+\item Degrees are never negative. The form is nonnegative for all integers $r$ and $s$, and so for all real ones. Its discriminant satisfies $\textcolor{c2}{a_p}^2-4p\le0$
+\end{itemize}
+\begin{flushright}
+\goto{points}{Back}
+\end{flushright}
+
+\slide[label=sphere, scale=1.05]{The First Coordinate of a Random Point on $S^3$}
+A matrix in $\mathrm{SU}(2)$ is
+$$\begin{bmatrix}a+ib & c+id\\-c+id & a-ib\end{bmatrix}\qquad a^2+b^2+c^2+d^2=1$$
+Its trace is $2a$, and the invariant measure on $\mathrm{SU}(2)$ is surface measure on $S^3$, divided by the total $2\pi^2$
+
+The points with $a=t$ form a sphere $S^2$ of radius $\sqrt{1-t^2}$ and area $4\pi(1-t^2)$. Write $t=\cos\theta$. A slice of angle $d\theta$ has $|dt|=\sqrt{1-t^2}\,d\theta$
+$$\frac{4\pi(1-t^2)\,d\theta}{2\pi^2}=\frac{4\pi(1-t^2)}{2\pi^2}\cdot\frac{|dt|}{\sqrt{1-t^2}}=\textcolor{c2}{\frac2\pi\sqrt{1-t^2}\,|dt|}$$
+\begin{flushright}
+\goto{why}{Back}
+\end{flushright}
+
+\slide[label=weyl, scale=1.05]{Why the Polynomials $U_m$ Suffice}
+Let $d\mu=\frac2\pi\sqrt{1-t^2}\,dt$ on $[-1,1]$. With $t=\cos\theta$
+$$\int U_mU_n\,d\mu=\frac2\pi\int_0^\pi\sin\,(m+1)\theta\,\sin\,(n+1)\theta\,d\theta=\begin{cases}1&\text{if }m=n\\0&\text{if }m\neq n\end{cases}$$
+\begin{enumerate}
+\item Take $n=0$. Then $\int U_m\,d\mu=0$ for every $m\ge1$, and the averages of $U_m(x_p)$ should tend to $0$
+\item $U_m$ has degree $m$. Every polynomial is a combination of $U_0,\ldots,U_m$, and convergence for each $U_m$ gives it for all polynomials
+\item Polynomials are dense in $C([-1,1])$, and $\mu$ has no point masses. This passes convergence to continuous functions, and then to intervals $[\alpha,\beta]$
+\end{enumerate}
+\begin{flushright}
+\goto{proof}{Back}
+\end{flushright}

@@ -1,0 +1,260 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+\tangentdeck{0.1}
+\title{Ser y estar}
+\course{Beginning Spanish}
+\author{Your name}
+\date{A sample lecture}
+% Blue is always ser, and red is always estar
+\begin{theme}{azulejo}
+base = tangent
+font.title = Source Sans 3
+title.scale = 1.04
+background = #FDF1E4
+ink = #23202B
+muted = #675A5C
+title = #1B3F94
+heading = #1B3F94
+kicker = #675A5C
+accent = #1B3F94
+alert = #B3331A
+bullet = #1B3F94
+divider.fill = #1B3F94
+divider.text = #FFFFFF
+c1 = #1B3F94
+c2 = #B3331A
+c3 = #7A5400
+c4 = #1D6646
+question.edge = #7A5400
+question.fill = #FFFAF3
+question.label = #7A5400
+youtry.edge = #7A5400
+youtry.fill = #FFFAF3
+youtry.label = #7A5400
+note.edge = #7A5400
+note.fill = #FFFAF3
+note.label = #7A5400
+table.head = #1B3F94
+table.rule = #1B3F94
+timer = #7A5400
+timer.track = #EED9C2
+tray = #675A5C
+progress = #B3331A
+\end{theme}
+\theme{azulejo}
+
+\titleslide
+
+\slide[valign=center, align=center, scale=1.5]{}
+\textcolor{c1}{Soy} alta
+
+\small{\textcolor{muted}{I am tall}}
+
+\vspace{26px}
+\textcolor{c2}{Estoy} cansada
+
+\small{\textcolor{muted}{I am tired}}
+
+\pause
+\vspace{26px}
+English has one verb. Spanish has two
+
+\slide[scale=1.45]{Listen}
+\begin{verse}
+--- ¡Hola! ¿Cómo estás?
+\pause
+--- Bien, gracias. Estoy un poco cansada. ¿Y tú?
+\pause
+--- Muy bien. ¿De dónde eres?
+\pause
+--- Soy de Perú. ¿Y tú?
+\pause
+--- Soy de Chile. ¡Mucho gusto!
+\end{verse}
+
+\slide[scale=1.2]{The Same Words, in Two Colors}
+\begin{columns}[6 5]
+\begin{verse}
+--- ¡Hola! ¿Cómo \textcolor{c2}{estás}?
+--- Bien, gracias. \textcolor{c2}{Estoy} un poco cansada. ¿Y tú?
+--- Muy bien. ¿De dónde \textcolor{c1}{eres}?
+--- \textcolor{c1}{Soy} de Perú. ¿Y tú?
+--- \textcolor{c1}{Soy} de Chile. ¡Mucho gusto!
+\end{verse}
+\columnbreak
+\textcolor{muted}{Hi! How are you?}
+
+\textcolor{muted}{Good, thanks. I am a little tired. And you?}
+
+\textcolor{muted}{Very well. Where are you from?}
+
+\textcolor{muted}{I am from Peru. And you?}
+
+\textcolor{muted}{I am from Chile. Nice to meet you!}
+\end{columns}
+\begin{question}
+What do the blue words tell you? What do the red ones tell you?
+\end{question}
+
+\slide[scale=1.35]{The Forms}
+\begin{table}
+& \textcolor{c1}{Ser} & \textcolor{c2}{Estar} &
+yo & \textcolor{c1}{soy} & \textcolor{c2}{estoy} & \textcolor{muted}{I am}
+tú & \textcolor{c1}{eres} & \textcolor{c2}{estás} & \textcolor{muted}{you are, to a friend}
+él, ella, usted & \textcolor{c1}{es} & \textcolor{c2}{está} & \textcolor{muted}{he or she is; you are, politely}
+nosotros & \textcolor{c1}{somos} & \textcolor{c2}{estamos} & \textcolor{muted}{we are}
+vosotros & \textcolor{c1}{sois} & \textcolor{c2}{estáis} & \textcolor{muted}{you are, to friends in Spain}
+ellos, ustedes & \textcolor{c1}{son} & \textcolor{c2}{están} & \textcolor{muted}{they are; you all are}
+\end{table}
+The accents count: \textcolor{c2}{está} means \emph{is}, and \emph{esta} means \emph{this}
+
+\section{Ser: what it is}
+
+\slide[scale=1.4]{Who, What, From Where, When}
+\begin{table}
+\textcolor{c1}{Ser} tells you & &
+who or what & Ana \textcolor{c1}{es} médica & \textcolor{muted}{Ana is a doctor}
+from where & \textcolor{c1}{Somos} de Colombia & \textcolor{muted}{We are from Colombia}
+what it is like & La casa \textcolor{c1}{es} grande & \textcolor{muted}{The house is big}
+made of what & La mesa \textcolor{c1}{es} de madera & \textcolor{muted}{The table is made of wood}
+when & Hoy \textcolor{c1}{es} viernes & \textcolor{muted}{Today is Friday}
+\end{table}
+\begin{flushright}
+\accent{Next slide: You Try}
+\end{flushright}
+
+\slide[scale=1.6]{You Try}
+\begin{youtry}[30]
+Say it in Spanish: \emph{We are from Mexico}
+\end{youtry}
+
+\slide[scale=1.6]{You Try: Solution}
+Say it in Spanish: \emph{We are from Mexico}
+
+\textcolor{c1}{Somos} de México
+
+\small{\textcolor{c1}{Ser} tells where someone is from. You do not need the word \emph{nosotros}, because \textcolor{c1}{somos} already says \emph{we}}
+
+\section{Estar: how it is, and where}
+
+\slide[scale=1.3]{How and Where}
+\begin{table}
+\textcolor{c2}{Estar} tells you & &
+where something is & El banco \textcolor{c2}{está} en la plaza & \textcolor{muted}{The bank is on the square}
+how someone feels & \textcolor{c2}{Estamos} contentos & \textcolor{muted}{We are happy}
+what state it is in & La sopa \textcolor{c2}{está} fría & \textcolor{muted}{The soup is cold}
+what is going on & Ana \textcolor{c2}{está} leyendo & \textcolor{muted}{Ana is reading}
+\end{table}
+
+\slide{¿Dónde está el gato?}
+\begin{js}[size=1680x720, hint="Click a place in the room, and the cat goes there", alt="A room with a table, a box, and a sofa. The cat sits where you click, and a sentence says where it is, such as: El gato está encima de la mesa"]
+const P = [
+  { x: 330, y: 372, es: 'encima de la mesa', en: 'on top of the table' }, { x: 330, y: 640, es: 'debajo de la mesa', en: 'under the table' },
+  { x: 655, y: 640, es: 'al lado de la caja', en: 'next to the box' }, { x: 850, y: 575, es: 'dentro de la caja', en: 'inside the box', back: 1 },
+  { x: 1450, y: 455, es: 'detrás del sofá', en: 'behind the sofa', back: 1 }, { x: 1220, y: 545, es: 'en el sofá', en: 'on the sofa' } ];
+if (state.k === undefined) state.k = 0; const now = P[state.k], cat = () => {
+  ctx.save(); ctx.translate(now.x, now.y); ctx.fillStyle = colors.ink; ctx.strokeStyle = colors.ink; ctx.lineCap = 'round';
+  ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(38, -14); ctx.bezierCurveTo(100, -8, 92, -78, 66, -92); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, -48, 44, 50, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.arc(-4, -118, 36, 0, 2 * Math.PI); ctx.fill();
+  [[-38, -128, -34, -170, -8, -150], [2, -150, 28, -170, 30, -126]].forEach((t) => { ctx.beginPath(); ctx.moveTo(t[0], t[1]); ctx.lineTo(t[2], t[3]); ctx.lineTo(t[4], t[5]); ctx.fill(); });
+  ctx.fillStyle = '#F6C445'; [-18, 10].forEach((x) => { ctx.beginPath(); ctx.ellipse(x, -122, 7, 9, 0, 0, 2 * Math.PI); ctx.fill(); }); ctx.restore();
+};
+const box = (x, y, bw, bh, c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, r || 0); ctx.fill(); };
+box(0, 640, w, 8, colors.muted); if (now.back) cat();
+box(120, 372, 440, 24, '#9A6530', 6); box(146, 396, 24, 244, '#9A6530'); box(510, 396, 24, 244, '#9A6530');
+box(750, 500, 200, 140, '#D9A35C', 4); box(720, 486, 70, 18, '#C48B42', 4); box(910, 486, 70, 18, '#C48B42', 4);
+box(1090, 380, 500, 200, '#3E7F78', 34); box(1060, 470, 74, 160, '#336C66', 26); box(1546, 470, 74, 160, '#336C66', 26); box(1126, 540, 428, 86, '#4C958D', 14); if (!now.back) cat();
+let x = 0; const say = (t, c, f) => { ctx.font = f; ctx.fillStyle = colors[c]; ctx.textAlign = 'left'; ctx.fillText(t, x, 70); x += ctx.measureText(t).width; }, big = '600 62px ' + fonts.title;
+say('El gato ', 'ink', big); say('está ', 'c2', big); say(now.es, 'ink', big); ctx.font = '40px ' + fonts.title; ctx.fillStyle = colors.muted; ctx.fillText('The cat is ' + now.en, 0, 130);
+onPointer((p) => { if (p.type !== 'down') return; let b = 0, d = 1e9; P.forEach((q, i) => { const e = Math.hypot(q.x - p.x, q.y - 80 - p.y); if (e < d) { d = e; b = i; } }); state.k = b; redraw(); });
+\end{js}
+
+\slide[scale=1.35]{A Party Is Not a Place}
+El museo \textcolor{c2}{está} en el centro
+
+\small{\textcolor{muted}{The museum is downtown}}
+
+\pause
+El concierto \textcolor{c1}{es} en el museo
+
+\small{\textcolor{muted}{The concert is at the museum}}
+
+\pause
+\begin{note}
+Things and people \textcolor{c2}{están} somewhere. Events happen, and \textcolor{c1}{son} somewhere
+\end{note}
+
+\section{Choosing}
+
+\slide[scale=1.3]{One Word, Two Meanings}
+\begin{table}
+& with \textcolor{c1}{ser} & with \textcolor{c2}{estar}
+aburrido & \textcolor{c1}{es} aburrido: \textcolor{c1}{boring} & \textcolor{c2}{está} aburrido: \textcolor{c2}{bored}
+listo & \textcolor{c1}{es} listo: \textcolor{c1}{clever} & \textcolor{c2}{está} listo: \textcolor{c2}{ready}
+verde & \textcolor{c1}{es} verde: \textcolor{c1}{green} & \textcolor{c2}{está} verde: \textcolor{c2}{not ripe yet}
+rico & \textcolor{c1}{es} rico: \textcolor{c1}{rich} & \textcolor{c2}{está} rico: \textcolor{c2}{delicious}
+\end{table}
+\begin{question}
+Your friend cooks for you. Which one do you say?
+\end{question}
+
+\slide{¿Es o está?}
+\begin{js}[size=1680x700, hint="Click es or está", alt="A sentence with a gap and two buttons, es and está. After each choice, the right answer and the reason appear, and a row of eight marks keeps count"]
+const Q = [['Lima', 'en Perú', 1, 'where it is'], ['Mi hermana', 'arquitecta', 0, 'who she is'], ['El café', 'frío', 1, 'the state it is in'], ['Hoy', 'lunes', 0, 'when'], ['La puerta', 'abierta', 1, 'the state it is in'], ['La fiesta', 'en mi casa', 0, 'an event happens there'], ['Carlos', 'de Cuba', 0, 'from where'], ['Marta', 'triste hoy', 1, 'how she feels']];
+if (!state.r) { state.r = []; state.i = 0; state.c = null; } const done = state.i === Q.length, q = Q[Math.min(state.i, 7)];
+const put = (t, x, y, c, z, al) => { ctx.font = '600 ' + z + 'px ' + fonts.title; ctx.fillStyle = colors[c] || c; ctx.textAlign = al || 'center'; ctx.fillText(t, x, y); return ctx.measureText(t).width; };
+const B = [['es', 'c1', 330], ['está', 'c2', 870]];
+Q.forEach((_, k) => { ctx.beginPath(); ctx.arc(w / 2 + (k - 3.5) * 74, 40, 20, 0, 2 * Math.PI); ctx.fillStyle = state.r[k] === undefined ? colors['timer.track'] || '#EED9C2' : state.r[k] ? colors.c4 : colors.muted; ctx.fill(); if (state.r[k] !== undefined) put(state.r[k] ? '\u2713' : '\u00d7', w / 2 + (k - 3.5) * 74, 53, '#FFFFFF', 32); });
+if (done) { const n = state.r.filter(Boolean).length; put(n + ' de 8', w / 2, 330, 'ink', 130); put(n === 8 ? '¡Perfecto!' : n > 5 ? '¡Muy bien!' : '¡Otra vez!', w / 2, 440, 'c4', 70); put('Click to play again', w / 2, 560, 'muted', 40); }
+else {
+  const gap = state.c === null ? '\u2009____\u2009' : B[q[2]][0], full = q[0] + ' ' + gap + ' ' + q[1]; ctx.font = '600 92px ' + fonts.title; let x = w / 2 - ctx.measureText(full).width / 2;
+  [[q[0] + ' ', 'ink'], [gap, state.c === null ? 'muted' : B[q[2]][1]], [' ' + q[1], 'ink']].forEach(([t, c]) => { x += put(t, x, 240, c, 92, 'left'); });
+  B.forEach(([t, c, bx], k) => { const off = state.c !== null && k !== q[2]; ctx.globalAlpha = off ? 0.25 : 1; ctx.fillStyle = colors[c]; ctx.beginPath(); ctx.roundRect(bx, 340, 480, 150, 24); ctx.fill(); put(t, bx + 240, 440, '#FFFFFF', 84); ctx.globalAlpha = 1; });
+  if (state.c !== null) { put((state.c === q[2] ? '¡Sí! ' : 'No: ') + q[3], w / 2, 590, state.c === q[2] ? 'c4' : 'ink', 52); put('Click for the next one', w / 2, 660, 'muted', 36); }
+}
+onPointer((p) => { if (p.type !== 'down') return; if (done) { state.r = null; } else if (state.c !== null) { state.i++; state.c = null; } else { const k = p.y > 330 && p.y < 500 ? B.findIndex((b) => p.x >= b[2] && p.x <= b[2] + 480) : -1; if (k < 0) return; state.c = k; state.r[state.i] = k === q[2]; } redraw(); });
+\end{js}
+
+\slide[scale=1.3]{A Rule That Does Not Work}
+Many books say: \textcolor{c1}{ser} for what is permanent, \textcolor{c2}{estar} for what is temporary
+
+\begin{columns}[1 1]
+\begin{box}[color=c2]{Not so temporary}
+Lima \textcolor{c2}{está} en Perú
+
+El rey \textcolor{c2}{está} muerto
+\end{box}
+\columnbreak
+\begin{box}[color=c1]{Not so permanent}
+\textcolor{c1}{Soy} estudiante
+
+\textcolor{c1}{Son} las tres
+\end{box}
+\end{columns}
+Ask instead: am I saying \textcolor{c1}{what it is}, or \textcolor{c2}{how or where it is}?
+
+\slide[scale=1.6]{Habla con tu pareja}
+¿De dónde \textcolor{c1}{eres}?
+
+¿Cómo \textcolor{c2}{estás} hoy?
+
+¿Cómo \textcolor{c1}{es} tu mejor amigo?
+
+¿Dónde \textcolor{c2}{está} tu casa?
+
+\slide[scale=1.45]{To Remember}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{Ser}
+\textcolor{c1}{What} it is
+
+qué, quién, de dónde, cuándo
+\end{box}
+\columnbreak
+\begin{box}[color=c2]{Estar}
+\textcolor{c2}{How} it is, and \textcolor{c2}{where}
+
+cómo, dónde
+\end{box}
+\end{columns}
+\vspace{20px}
+\textcolor{c1}{Es} fácil, y ya \textcolor{c2}{estamos} listos. ¡Hasta luego!

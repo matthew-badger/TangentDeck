@@ -1,0 +1,336 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+\tangentdeck{0.1}
+\title{Binary Search and Its Hidden Bug}
+\course{Introduction to Programming}
+\author{Your name}
+\date{A sample lecture}
+% A theme of its own: every line changes one color or one typeface of the theme it builds on
+\begin{theme}{terminal}
+base = gallery
+font.title = JetBrains Mono
+title.scale = 0.74
+background = #0E1621
+ink = #E3EAF2
+muted = #9FB0C0
+title = #8BE9B4
+heading = #8BE9B4
+kicker = #8BE9B4
+accent = #8BE9B4
+bullet = #8BE9B4
+divider.fill = #15212F
+table.head = #8BE9B4
+table.rule = #4B6075
+question.edge = #8BE9B4
+question.fill = #15212F
+question.label = #8BE9B4
+youtry.edge = #F2B36B
+youtry.fill = #15212F
+youtry.label = #F2B36B
+note.fill = #15212F
+theorem.fill = #15212F
+theorem.edge = #9CC9F2
+theorem.label = #9CC9F2
+timer = #F2B36B
+timer.track = #26364A
+plot.grid = #223144
+plot.curve = #F2B36B
+plot.curve2 = #8BE9B4
+tray = #8BE9B4
+progress = #8BE9B4
+\end{theme}
+\theme{terminal}
+
+\titleslide
+
+\slide{I Am Thinking of a Number}
+It is between $1$ and $100$
+\begin{js}[size=1640x560, hint="Click the bar to guess", alt="A bar of the numbers from 1 to 100. Each click guesses a number, and the part of the bar that is ruled out turns dark"]
+if (!state.x) { state.x = 1 + Math.floor(Math.random() * 100); state.lo = 1; state.hi = 100; state.tries = []; }
+const cell = w / 100, top = 210, tall = 130, last = state.tries[state.tries.length - 1], won = last === state.x;
+const say = (t, y, color, size) => { ctx.font = size + 'px ' + fonts.code; ctx.fillStyle = colors[color]; ctx.textAlign = 'left'; ctx.fillText(t, 0, y); };
+for (let k = 1; k <= 100; k++) {
+  ctx.fillStyle = k === state.x && won ? colors.accent : k >= state.lo && k <= state.hi ? colors.c1 : colors.grid;
+  ctx.fillRect((k - 1) * cell + 1, top, cell - 2, tall);
+}
+ctx.font = '26px ' + fonts.code; ctx.textAlign = 'center';
+state.tries.forEach((g, i) => { ctx.fillStyle = colors.curve; ctx.fillRect((g - 1) * cell + 1, top - 16, cell - 2, tall + 32); ctx.fillText(g, (g - 0.5) * cell, top + tall + 50 + (i % 2) * 34); });
+say(!last ? 'from 1 to 100' : won ? 'Yes! It is ' + last : 'My number is ' + (last < state.x ? 'larger' : 'smaller') + ' than ' + last, 90, won ? 'accent' : 'ink', 52);
+say(won ? 'Click to play again' : (state.hi - state.lo + 1) + ' numbers are left', 160, 'muted', 32);
+if (state.tries.length) say(state.tries.length + (state.tries.length > 1 ? ' guesses' : ' guess'), h - 30, 'muted', 32);
+onPointer((p) => {
+  if (p.type !== 'down') return;
+  if (won) { state.x = 0; redraw(); return; }
+  const g = Math.max(1, Math.min(100, Math.floor(p.x / cell) + 1));
+  state.tries.push(g); if (g < state.x) state.lo = Math.max(state.lo, g + 1); if (g > state.x) state.hi = Math.min(state.hi, g - 1);
+  redraw();
+});
+\end{js}
+
+\slide[valign=center, scale=1.35]{}
+A list in order lets one question rule out half of it
+
+\vspace{40px}
+\accent{Always ask about the middle}
+
+\slide{The Whole Program}
+\begin{columns}[8 5, parallel]
+\begin{code}[python, numbers, size=1.15, highlight=" | 2 | 3 | 4 | 5-6 | 7-8 | 9-10 | 11"]
+def search(a, x):
+    low, high = 0, len(a) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if a[mid] == x:
+            return mid
+        elif a[mid] < x:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return None
+\end{code}
+\columnbreak
+\only<0>{\large{The list \texttt{a} is in order. We want the place of \texttt{x}}}
+\only<1>{\large{At first, \texttt{x} could be anywhere from the first place to the last}}
+\only<2>{\large{Keep going while there are places left}}
+\only<3>{\large{Look in the middle. The sign \texttt{//} divides and drops the remainder}}
+\only<4>{\large{Found it}}
+\only<5>{\large{The middle is too small. Everything before it is too small as well}}
+\only<6>{\large{The middle is too large. Everything after it is too large as well}}
+\only<7>{\large{No places are left, and \texttt{x} is not in the list}}
+\end{columns}
+
+\slide{Search for 55}
+\begin{columns}[8 9, parallel]
+\begin{code}[python, highlight="2 | 4, 7-8 | 4, 9-10 | 4, 7-8 | 4-6"]
+def search(a, x):
+    low, high = 0, len(a) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if a[mid] == x:
+            return mid
+        elif a[mid] < x:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return None
+\end{code}
+\columnbreak
+\begin{js}[size=850x660, frames=5, alt="A list of 15 numbers in order. The part that is left shrinks from 15 numbers to 7, then 3, then 1, and the search finds 55 at place 10"]
+const a = [3, 8, 12, 17, 21, 26, 30, 37, 41, 49, 55, 62, 70, 78, 91], x = 55;
+const rows = [[0, 14, 7], [8, 14, 11], [8, 10, 9], [10, 10, 10]], c = w / 15;
+const put = (t, px, py, color, size) => { ctx.font = size + 'px ' + fonts.code; ctx.fillStyle = colors[color]; ctx.textAlign = 'center'; ctx.fillText(t, px, py); };
+rows.slice(0, Math.max(1, local)).forEach(([lo, hi, mid], r) => {
+  const y = 34 + r * 158, now = r === local - 1;
+  a.forEach((v, k) => {
+    const on = k >= lo && k <= hi, m = local && k === mid;
+    ctx.fillStyle = m ? (v === x ? colors.accent : colors.curve) : on ? colors.c1 : colors.grid; ctx.globalAlpha = on ? (now || !local ? 1 : 0.45) : 0.7;
+    ctx.fillRect(k * c + 2, y, c - 4, 62); ctx.globalAlpha = 1;
+    put(v, (k + 0.5) * c, y + 41, on ? 'background' : 'muted', 28);
+  });
+  if (local) { put('mid = ' + mid, Math.max(80, Math.min(w - 80, (mid + 0.5) * c)), y + 98, now ? 'ink' : 'muted', 27); }
+  else { put('low = 0', 66, y + 98, 'ink', 27); put('high = 14', w - 80, y + 98, 'ink', 27); }
+});
+\end{js}
+\end{columns}
+
+\slide{Search for 20}
+\begin{columns}[8 9, parallel]
+\begin{code}[python, highlight="2 | 4, 9-10 | 4, 7-8 | 4, 9-10 | 4, 9-10 | 3, 11"]
+def search(a, x):
+    low, high = 0, len(a) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if a[mid] == x:
+            return mid
+        elif a[mid] < x:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return None
+\end{code}
+\columnbreak
+\begin{js}[size=850x700, frames=6, alt="The same list, searched for 20, which is not there. After 37, 17, 26 and 21 are ruled out, low is 4 and high is 3, and no places are left"]
+const a = [3, 8, 12, 17, 21, 26, 30, 37, 41, 49, 55, 62, 70, 78, 91];
+const rows = [[0, 14, 7], [0, 6, 3], [4, 6, 5], [4, 4, 4]], c = w / 15;
+const put = (t, px, py, color, size) => { ctx.font = size + 'px ' + fonts.code; ctx.fillStyle = colors[color]; ctx.textAlign = 'center'; ctx.fillText(t, px, py); };
+rows.slice(0, Math.max(1, local)).forEach(([lo, hi, mid], r) => {
+  const y = 24 + r * 146, now = r === local - 1;
+  a.forEach((v, k) => {
+    const on = k >= lo && k <= hi, m = local && k === mid;
+    ctx.fillStyle = m ? colors.curve : on ? colors.c1 : colors.grid; ctx.globalAlpha = on ? (now || !local ? 1 : 0.45) : 0.7;
+    ctx.fillRect(k * c + 2, y, c - 4, 62); ctx.globalAlpha = 1;
+    put(v, (k + 0.5) * c, y + 41, on ? 'background' : 'muted', 28);
+  });
+  if (local) put('mid = ' + mid, Math.max(80, (mid + 0.5) * c), y + 98, now ? 'ink' : 'muted', 27);
+});
+if (local === 5) put('low = 4 is past high = 3. Nothing is left', w / 2, 670, 'alert', 32);
+\end{js}
+\end{columns}
+
+\section{Can we trust it?}
+
+\slide{One Sentence That Stays True}
+\begin{theorem}{Each time the loop begins}
+If \texttt{x} is in the list, then it is at a place from \texttt{low} to \texttt{high}
+\end{theorem}
+\begin{enumerate}
+\item It is true at the start, when \texttt{low} and \texttt{high} are the two ends
+\item If \texttt{a[mid] < x}, then \texttt{x} can only come after \texttt{mid}
+\item If \texttt{a[mid] > x}, then \texttt{x} can only come before \texttt{mid}
+\item The loop ends with a find, or with no places left. In the second case \texttt{x} is not in the list
+\end{enumerate}
+\begin{question}
+Which of the four steps need the list to be in order?
+\end{question}
+
+\slide{How Many Looks?}
+\begin{columns}[1 1]
+Each look leaves at most half of the places
+
+A list of $n$ numbers needs at most
+$$\textcolor{c2}{\lfloor\log_2 n\rfloor+1}\text{ looks}$$
+Double the list, and the search takes just one more
+\columnbreak
+\begin{table}
+Length of the list & One by one & Binary search
+$15$ & $15$ & $\textcolor{c2}{4}$
+$1{,}000$ & $1{,}000$ & $\textcolor{c2}{10}$
+$1{,}000{,}000$ & $1{,}000{,}000$ & $\textcolor{c2}{20}$
+$1{,}000{,}000{,}000$ & $1{,}000{,}000{,}000$ & $\textcolor{c2}{30}$
+\end{table}
+\end{columns}
+
+\slide{It Barely Grows}
+\begin{plot}
+f = x
+f2 = ln(x)/ln(2)+1
+domain = 1:64
+range = 0:64
+size = 1600x700
+label = \text{one by one}
+label2 = \text{binary search}
+xlabel = n
+ylabel = looks
+alt = Two curves for lists of length 1 to 64. One rises in a straight line to 64. The other, for binary search, flattens out and ends at 7
+\end{plot}
+
+\section{The bug that hid for years}
+
+\slide[valign=center]{}
+\begin{quote}[by="Joshua Bloch, 2006", source="title of a post on the Google Research blog"]
+\Large{Nearly All Binary Searches and Mergesorts are Broken}
+\end{quote}
+\vspace{30px}
+One of the broken programs was his own, in the library that comes with Java
+
+\slide{Find the Bug}
+\begin{columns}[8 5]
+\begin{code}[java, numbers]
+int search(int[] a, int x) {
+    int low = 0, high = a.length - 1;
+    while (low <= high) {
+        int mid = (low + high) / 2;
+        if (a[mid] == x)
+            return mid;
+        else if (a[mid] < x)
+            low = mid + 1;
+        else
+            high = mid - 1;
+    }
+    return -1;
+}
+\end{code}
+\columnbreak
+\begin{question}
+This is our program in Java. One line fails, but only for very long lists. Which one?
+\end{question}
+\end{columns}
+
+\slide{A Whole Number That Runs Out}
+A Java \texttt{int} stops at $2^{31}-1=2{,}147{,}483{,}647$. One more, and it starts again from the bottom
+\begin{js}[size=1640x520, sliders="low=0:2.1:0.6:0.1, high=0:2.1:1.2:0.1", hint="Move both sliders to the right", alt="A number line from minus 2.1 billion to 2.1 billion. When low plus high is past the right end, the sum comes back in from the left as a negative number"]
+const M = 2147483648, B = 1e9, lo = Math.round(input.low * B), hi = Math.round(input.high * B), sum = lo + hi, got = sum >= M ? sum - 2 * M : sum, over = got !== sum;
+const X = (v) => 60 + (v + M) / (2 * M) * (w - 120), y = 250, put = (t, px, py, color, size, align) => { ctx.font = (size || 30) + 'px ' + fonts.code; ctx.fillStyle = colors[color]; ctx.textAlign = align || 'center'; ctx.fillText(t, px, py); };
+const show = (v) => v.toLocaleString('en-US').replace('-', '\u2212');
+ctx.fillStyle = colors.grid; ctx.fillRect(X(-M), y - 9, X(M) - X(-M), 18); ctx.fillStyle = colors.axis; [-M, 0, M].forEach((v) => ctx.fillRect(X(v) - 2, y - 26, 4, 52));
+put('\u22122,147,483,648', X(-M), y + 70, 'muted', 26, 'left'); put('0', X(0), y + 70, 'muted', 26); put('2,147,483,647', X(M), y + 70, 'muted', 26, 'right');
+const bar = (a, b, color) => { ctx.fillStyle = colors[color]; ctx.fillRect(X(a), y - 9, X(b) - X(a), 18); };
+if (over) { bar(0, M, 'curve'); bar(-M, got, 'alert'); } else bar(0, sum, 'curve2');
+ctx.beginPath(); ctx.arc(X(got), y, 20, 0, 2 * Math.PI); ctx.fillStyle = colors[over ? 'alert' : 'curve2']; ctx.fill();
+put('low + high = ' + show(got), 60, 70, over ? 'alert' : 'ink', 46, 'left'); put(over ? 'should be ' + show(sum) : 'correct', 60, 128, 'muted', 32, 'left');
+put('mid = ' + show(Math.trunc(got / 2)) + (over ? ', which is not a place in any list' : ''), 60, h - 70, over ? 'alert' : 'ink', 36, 'left');
+\end{js}
+
+\slide{Two Ways to Fix It}
+\begin{columns}[1 1]
+\heading{Never form the large sum}
+\begin{code}[java]
+int mid = low + (high - low) / 2;
+\end{code}
+The difference is at most the length of the list
+\columnbreak
+\heading{Read the sum without a sign}
+\begin{code}[java]
+int mid = (low + high) >>> 1;
+\end{code}
+The shift \texttt{>>>} halves the $32$ bits as if they had no sign
+\end{columns}
+\vspace{24px}
+\begin{note}
+Whole numbers in Python have no largest value, and our first program was safe. A proof about numbers is a proof about the machine only when the machine has those numbers
+\end{note}
+
+\slide[scale=1.15]{A Short Program With a Long History}
+\begin{table}
+Year & What happened
+\accent{1946} & The first binary search appears in print
+\accent{1962} & The first published version that works for lists of every length
+\accent{1986} & Jon Bentley's \emph{Programming Pearls} teaches the program together with a proof
+\accent{2006} & After about nine years, a user's program breaks Java's version, and Bloch explains why
+\end{table}
+The first two dates are Bentley's, as Bloch quotes them in \href{https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/}{his post}
+
+\slide[scale=1.3]{To Try After Class}
+\begin{box}[color=c2]{Where would it go?}
+Change \texttt{search} to return the first place where \texttt{x} could be inserted to keep the list in order
+
+For $\texttt{[3, 8, 8, 12]}$ and \texttt{x = 8}, the answer is \texttt{1}. For \texttt{x = 20}, it is \texttt{4}
+
+\goto{answer}{One solution}
+\end{box}
+
+\appendix
+\slide[label=answer]{Where Would It Go? One Solution}
+\begin{columns}[8 6, parallel]
+\begin{code}[python, numbers, size=1.15, highlight=" | 2 | 3-4 | 5-6 | 7-8 | 9"]
+def place(a, x):
+    low, high = 0, len(a)
+    while low < high:
+        mid = (low + high) // 2
+        if a[mid] < x:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+\end{code}
+\columnbreak
+\only<0>{\large{Find the first place where \texttt{x} could go in the list \texttt{a}}}
+\only<1>{\large{The end of the list is now a possible answer}}
+\only<2>{\large{Stop when one place is left}}
+\only<3>{\large{Too small: the answer comes after \texttt{mid}}}
+\only<4>{\large{Large enough: \texttt{mid} itself may be the answer, and it stays}}
+\only<5>{\large{Here \texttt{low} and \texttt{high} agree}}
+\end{columns}
+\begin{flushright}
+\goto{library}{Python has this built in}
+\end{flushright}
+
+\slide[label=library, scale=1.2]{Python's Own Version}
+\begin{code}[python]
+from bisect import bisect_left
+
+a = [3, 8, 8, 12]
+bisect_left(a, 8)     # 1
+bisect_left(a, 20)    # 4
+\end{code}
+Use the library in your own programs. Write the search by hand once, to know what it does

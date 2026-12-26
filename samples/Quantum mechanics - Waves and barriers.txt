@@ -1,0 +1,288 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+\tangentdeck{0.1}
+\title{Waves in a Box and Through a Wall}
+\course{Quantum Mechanics}
+\author{Your name}
+\date{A sample lecture}
+\theme{chalkboard}
+\timers{advance}
+
+\titleslide
+
+\slide{The State of a Particle}
+\begin{columns}[5 7]
+A particle on a line is described by a \textcolor{c1}{wave function} $\psi(x)$ with
+$$\int|\psi(x)|^2\,dx=1$$
+A measurement finds the particle between $a$ and $b$ with probability
+$$\textcolor{c2}{\int_a^b|\psi(x)|^2\,dx}$$
+\columnbreak
+\begin{js}[size=940x600, sliders="a=0:1:0.25:0.01, b=0:1:0.5:0.01", hint="Move the ends of the interval", alt="The probability density 2 sin squared (pi x) on the interval from 0 to 1, with the part between a and b shaded and its area shown"]
+const lo = Math.min(input.a, input.b), hi = Math.max(input.a, input.b), d = (x) => (x < 0 || x > 1 ? 0 : 2 * Math.sin(Math.PI * x) ** 2);
+const P = hi - lo - (Math.sin(2 * Math.PI * hi) - Math.sin(2 * Math.PI * lo)) / (2 * Math.PI);
+const g = axes({ x: [-0.12, 1.12], y: [-0.25, 2.5], equal: false, ticks: false });
+if (hi > lo) g.area(d, lo, hi, { color: 'c2', alpha: 0.6 }); g.curve(d, { color: 'c1', width: 6 });
+g.text('a', input.a, 0, { align: 'center', dy: 26, size: 32 }); g.text('b', input.b, 0, { align: 'center', dy: 26, size: 32 });
+g.text('probability ' + P.toFixed(3), 0.5, 2.3, { color: 'c2', align: 'center', size: 36 }); g.text('|\u03c8|\u00b2', 0.8, 1.35, { color: 'c1', size: 34 });
+\end{js}
+\end{columns}
+
+\slide{The Schr\"odinger Equation}
+\begin{theorem}{Law of Motion}
+In a potential $V(x)$, the wave function of a particle of mass $m$ changes in time by
+$$i\hbar\,\frac{\partial\psi}{\partial t}=-\frac{\hbar^2}{2m}\frac{\partial^2\psi}{\partial x^2}+V(x)\,\psi$$
+\end{theorem}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{States of definite energy}
+Try $\psi(x,t)=e^{-iEt/\hbar}\,\varphi(x)$. The equation becomes
+$$-\frac{\hbar^2}{2m}\varphi''+V\varphi=E\varphi$$
+\end{box}
+\columnbreak
+\begin{box}[color=c4]{An eigenvalue problem}
+$E$ is an eigenvalue and $\varphi$ an eigenfunction of the \textcolor{c4}{energy operator}
+$$H=-\frac{\hbar^2}{2m}\frac{d^2}{dx^2}+V$$
+\end{box}
+\end{columns}
+
+\section{A particle in a box}
+
+\slide{A Particle in a Box}
+The potential is $V=0$ for $0<x<L$, and the walls are infinitely high. The wave function must vanish at both ends
+\begin{columns}[1 1]
+\begin{align}
+-\frac{\hbar^2}{2m}\varphi'' &= E\varphi \\
+\varphi(x) &= A\sin kx+B\cos kx
+\end{align}
+with $k=\sqrt{2mE}/\hbar$
+
+\pause
+\begin{itemize}
+\item $\varphi(0)=0$ gives $B=0$
+\item $\varphi(L)=0$ gives $kL=n\pi$
+\end{itemize}
+\columnbreak
+\begin{box}[color=c2]{Only certain energies are allowed}
+$$\varphi_n(x)=\sqrt{\frac{2}{L}}\,\sin\frac{n\pi x}{L}$$
+$$\textcolor{c2}{E_n=\frac{n^2\pi^2\hbar^2}{2mL^2}}\qquad n=1,2,3,\ldots$$
+\end{box}
+\end{columns}
+
+\slide[scale=1.1]{Where the $\sqrt{2/L}$ Comes From}
+The particle is somewhere in the box, and the total probability is $1$
+
+Write $\sin^2\alpha=\frac12-\frac12\cos2\alpha$
+\begin{align}
+1=\int_0^L|\varphi_n|^2\,dx &= A^2\int_0^L\sin^2\frac{n\pi x}{L}\,dx \\
+&= A^2\int_0^L\left(\frac12-\frac12\cos\frac{2n\pi x}{L}\right)dx \\
+&= A^2\left(\frac{x}{2}-\frac{L}{4n\pi}\sin\frac{2n\pi x}{L}\right)\bigg]_0^L \\
+&= A^2\,\frac L2
+\end{align}
+Thus, $\textcolor{c2}{A=\sqrt{2/L}}$, the same for every $n$
+
+\slide{The Ladder of Energies}
+\begin{columns}[4 8]
+Each state has its own wave and its own rung
+
+\begin{itemize}
+\item $\varphi_n$ crosses zero $n-1$ times inside the box
+\item The rungs spread out like $n^2$
+\item The lowest energy is not zero
+\end{itemize}
+
+\begin{question}
+Where is the particle never found when $n=2$?
+\end{question}
+\columnbreak
+\begin{js}[size=1060x660, sliders="n=1:6:2:1", hint="Move the slider to climb the ladder", alt="Left: the energy levels of the box, at heights 1, 4, 9, 16, 25, 36 times the lowest, with the chosen one highlighted. Right: the wave function of that level and its square"]
+const n = input.n, L = axes({ box: [0, 0, 330, h], x: [0, 1], y: [-1.5, 38], equal: false, ticks: false, grid: false });
+for (let k = 1; k <= 6; k++) { L.line(0.12, k * k, 0.72, k * k, { color: k === n ? 'c2' : 'muted', width: k === n ? 9 : 4 }); L.text(k * k + (k === 1 ? ' E\u2081' : ''), 0.77, k * k, { color: k === n ? 'c2' : 'muted', size: 28 }); }
+const f = (x) => (x < 0 || x > 1 ? 0 : Math.SQRT2 * Math.sin(n * Math.PI * x)), g = axes({ box: [320, 0, 740, h], x: [-0.08, 1.08], y: [-1.75, 2.45], equal: false, ticks: false, grid: false });
+g.line(1, -9, 1, 9, { color: 'axis', width: 3 }); g.area((x) => f(x) ** 2, 0, 1, { color: 'c2', alpha: 0.35 }); g.curve((x) => f(x) ** 2, { from: 0, to: 1, color: 'c2', width: 4 }); g.curve(f, { from: 0, to: 1, color: 'c1', width: 6 });
+g.text('\u03c6', 0.03, -1.5, { color: 'c1', size: 36 }); g.text('|\u03c6|\u00b2', 0.1, -1.5, { color: 'c2', size: 36 });
+\end{js}
+\end{columns}
+
+\slide[scale=1.15]{Why We Never Notice}
+The lowest energy in a box of length $L$ is $\textcolor{c2}{E_1=\dfrac{\pi^2\hbar^2}{2mL^2}}$
+\begin{table}
+What is in the box & Mass & Length & $E_1$
+An electron, in a tiny crystal & $9.10\ldots\times10^{-31}$~kg & $1$~nm & $0.376\ldots$~eV
+A marble, in a drawer & $0.005$~kg & $0.5$~m & $2.7\ldots\times10^{-46}$~eV
+\end{table}
+Visible light carries about $1.6$ to $3.3$ electron volts (eV) in each lump. The electron can feel its ladder, and the marble cannot
+
+\slide{Mix Two States and It Moves}
+\begin{columns}[5 7]
+One state alone only turns its phase, and $|\psi|^2$ stands still
+
+Mix two and their phases drift apart
+\begin{align}
+\psi ={}& \cos\theta\;\textcolor{c1}{\varphi_1}\,e^{-iE_1t/\hbar} \\
+&+\sin\theta\;\textcolor{c3}{\varphi_2}\,e^{-iE_2t/\hbar}
+\end{align}
+The density $\textcolor{c2}{|\psi|^2}$ sloshes back and forth with frequency $(E_2-E_1)/(2\pi\hbar)$
+\columnbreak
+\begin{js}[still=1.5, size=940x640, sliders="theta=0:90:45:5", hint="Move the slider to change the mixture and start again", alt="The probability density of a mixture of the two lowest states of the box. It moves from the left half to the right half and back. With only one of the states, at theta = 0 or 90 degrees, it does not move"]
+const a = Math.cos(input.theta * Math.PI / 180), b = Math.sin(input.theta * Math.PI / 180), T = 3;   // seconds for one swing
+onFrame((s) => {
+  const t = Math.min(s, 4 * T), c = Math.cos(2 * Math.PI * t / T);       // four swings, then rest
+  ctx.clearRect(0, 0, w, h);
+  const g = axes({ x: [-0.08, 1.08], y: [-0.3, 3.9], equal: false, ticks: false, grid: false });
+  const d = (x) => { if (x < 0 || x > 1) return 0; const p = Math.SQRT2 * Math.sin(Math.PI * x), q = Math.SQRT2 * Math.sin(2 * Math.PI * x); return (a * p) ** 2 + (b * q) ** 2 + 2 * a * b * p * q * c; };
+  g.line(1, -9, 1, 9, { color: 'axis', width: 3 }); g.area(d, 0, 1, { color: 'c2', alpha: 0.45 }); g.curve(d, { from: 0, to: 1, color: 'c2', width: 6 });
+  let m = 0; for (let k = 0; k < 200; k++) { const x = (k + 0.5) / 200; m += x * d(x) / 200; }
+  g.arrow(m, -0.28, m, 0, { color: 'c4', width: 8 }); g.text('mean position', 0.03, 3.6, { color: 'c4', size: 32 });
+});
+\end{js}
+\end{columns}
+
+\slide{Where the Frequency Comes From}
+Write $a=\cos\theta$ and $b=\sin\theta$, and let $\textcolor{c4}{\omega}=(E_2-E_1)/\hbar$. The functions $\varphi_1$ and $\varphi_2$ are real
+\begin{align}
+\textcolor{c2}{|\psi|^2} &= \left|a\varphi_1e^{-iE_1t/\hbar}+b\varphi_2e^{-iE_2t/\hbar}\right|^2 \\
+&= \left|a\varphi_1+b\varphi_2e^{-i\textcolor{c4}{\omega}t}\right|^2 \\
+&= a^2\varphi_1^2+b^2\varphi_2^2+ab\,\varphi_1\varphi_2\left(e^{i\textcolor{c4}{\omega}t}+e^{-i\textcolor{c4}{\omega}t}\right) \\
+&= a^2\varphi_1^2+b^2\varphi_2^2+2ab\,\varphi_1\varphi_2\cos\textcolor{c4}{\omega}t
+\end{align}
+Only the last term depends on time. It vanishes when $a=0$ or $b=0$: one state alone stands still
+\begin{flushright}
+\accent{Next slide: You Try}
+\end{flushright}
+
+\slide[scale=1.3]{You Try}
+\begin{youtry}[60]{Climbing the Ladder}
+The energies in a box are $E_n=n^2E_1$. An electron jumps from the lowest level to the next one
+
+How much energy does it take, in terms of $E_1$?
+\end{youtry}
+
+\slide[scale=1.2]{You Try: Solution}
+Find the energy of the jump from $n=1$ to $n=2$, where $E_n=n^2E_1$
+\begin{align}
+E_2-E_1 &= 4E_1-E_1 \\
+&= \textcolor{c2}{3E_1}
+\end{align}
+\begin{box}[color=c3]{Seen in color}
+Light carries energy in lumps of size $2\pi\hbar\nu$. A box absorbs only the frequencies $\nu$ that match a jump, which is why small particles of a semiconductor have colors that depend on their size
+\end{box}
+
+\section{A particle and a wall}
+
+\slide{Send a Wave at a Wall}
+\begin{columns}[4 8]
+A classical particle with energy $E<V_0$ always bounces back
+
+Send a wave packet instead, and part of it comes out on the other side
+
+\begin{question}
+Which changes the transmitted part more: the height of the wall or its width?
+\end{question}
+\columnbreak
+\begin{js}[still=7, size=1060x600, sliders="height=0:2:1.2:0.1, width=0.2:3:0.8:0.1", hint="Change the wall, and the wave starts again", alt="A wave packet moves right, meets a barrier, and splits into a reflected part and a transmitted part. The probability on each side is shown"]
+// Schroedinger's equation with hbar = m = 1, by the Crank-Nicolson method. The mean energy of the packet is E = 2.
+const N = 900, X0 = -30, dx = 60 / N, dt = 0.02, E = 2, k0 = Math.sqrt(2 * E), V = new Float64Array(N), wall = input.height * E;
+for (let j = 0; j < N; j++) { const x = X0 + j * dx; V[j] = wall * Math.max(0, Math.min(1, (input.width / 2 - Math.abs(x)) / dx + 0.5)); }
+let re = new Float64Array(N), im = new Float64Array(N), norm = 0;
+for (let j = 0; j < N; j++) { const x = X0 + j * dx, q = Math.exp(-((x + 11) ** 2) / 18); re[j] = q * Math.cos(k0 * x); im[j] = q * Math.sin(k0 * x); norm += q * q * dx; }
+norm = Math.sqrt(norm); for (let j = 0; j < N; j++) { re[j] /= norm; im[j] /= norm; }
+const r = dt / (4 * dx * dx), cr = new Float64Array(N), ci = new Float64Array(N), br = new Float64Array(N), bi = new Float64Array(N);
+const step = () => { // (1 + i dt H / 2) new = (1 - i dt H / 2) old, a tridiagonal system
+  for (let j = 0; j < N; j++) {
+    const l = j ? j - 1 : -1, u = j < N - 1 ? j + 1 : -1, s = 2 * r + V[j] * dt / 2, sr = (l < 0 ? 0 : re[l]) + (u < 0 ? 0 : re[u]), si = (l < 0 ? 0 : im[l]) + (u < 0 ? 0 : im[u]);
+    let dr = re[j] + s * im[j] - r * si, di = im[j] - s * re[j] + r * sr, pr = 1, pi = s;     // right side, and the diagonal 1 + i s; off the diagonal -i r
+    if (j) { pr = 1 - r * ci[j - 1] * 1; pi = s + r * cr[j - 1]; dr -= r * bi[j - 1]; di += r * br[j - 1]; }
+    const q = pr * pr + pi * pi; cr[j] = -r * pi / q; ci[j] = -r * pr / q; br[j] = (dr * pr + di * pi) / q; bi[j] = (di * pr - dr * pi) / q;
+  }
+  for (let j = N - 2; j >= 0; j--) { br[j] -= cr[j] * br[j + 1] - ci[j] * bi[j + 1]; bi[j] -= cr[j] * bi[j + 1] + ci[j] * br[j + 1]; }
+  re.set(br); im.set(bi);
+};
+let done = 0;
+onFrame((t) => {
+  const want = Math.min(550, Math.floor(t * 90)); while (done < want) { step(); done++; }
+  ctx.clearRect(0, 0, w, h); const g = axes({ x: [-26, 26], y: [-0.03, 0.42], equal: false, ticks: false, grid: false });
+  ctx.fillStyle = colors.c3; ctx.globalAlpha = 0.55; ctx.fillRect(g.X(-input.width / 2), g.Y(0.11 * input.height), g.X(input.width) - g.X(0), g.Y(0) - g.Y(0.11 * input.height)); ctx.globalAlpha = 1;
+  g.line(-26, 0.11, 26, 0.11, { color: 'c4', dash: true, width: 3 });
+  const pts = [[X0, 0]]; let left = 0, right = 0; for (let j = 0; j < N; j++) { const x = X0 + j * dx, d = re[j] ** 2 + im[j] ** 2; pts.push([x, 1.7 * d]); if (x > input.width / 2) right += d * dx; else left += d * dx; } pts.push([-X0, 0]);
+  g.path(pts, { fill: 'c2', color: 'c2', width: 4, alpha: 0.35 });
+  g.text('this side ' + (100 * left).toFixed(1) + '%', -25, 0.39, { color: 'c2', size: 32 }); g.text('through ' + (100 * right).toFixed(1) + '%', 9, 0.39, { color: 'c2', size: 32 }); g.text('energy E', 17, 0.11, { color: 'c4', dy: -24, size: 28 }); g.text('wall', 0, 0, { color: 'c3', align: 'center', dy: 22, size: 28 });
+});
+\end{js}
+\end{columns}
+
+\slide{A Wave Inside the Wall}
+\begin{columns}[1 1]
+Suppose first that the wall never ends: $V=0$ for $x<0$, and $V=V_0>E$ for $x>0$
+
+Let $k=\sqrt{2mE}/\hbar$ and $\kappa=\sqrt{2m(V_0-E)}/\hbar$
+\begin{align}
+\varphi''=-k^2\varphi\quad &\text{for }x<0 \\
+\varphi''=\kappa^2\varphi\quad &\text{for }x>0
+\end{align}
+The solutions that stay bounded are
+\begin{align}
+\varphi &= e^{ikx}+Re^{-ikx}\quad\text{for }x<0 \\
+\varphi &= D\,\textcolor{c2}{e^{-\kappa x}}\quad\text{for }x>0
+\end{align}
+\columnbreak
+Match $\varphi$ and $\varphi'$ at $x=0$
+\begin{align}
+1+R &= D \\
+ik(1-R) &= -\kappa D
+\end{align}
+Eliminate $D$ and solve
+$$R=\frac{ik+\kappa}{ik-\kappa}\qquad |R|=1$$
+\begin{box}[color=c2]{Two facts at once}
+Everything is reflected. Still, $D\neq0$, and the wave reaches a distance of about $1/\kappa$ into the wall
+
+Cut the wall short, and some of it is left on the other side
+\end{box}
+\end{columns}
+
+\slide{How Much Gets Through}
+\begin{columns}[5 7]
+For a wall of height $V_0$ and width $d$, solve on each side and match $\psi$ and $\psi'$ at the edges
+
+When $E<V_0$
+$$T=\left[1+\frac{V_0^2\sinh^2(\kappa d)}{4E(V_0-E)}\right]^{-1}$$
+$$\kappa=\frac{\sqrt{2m(V_0-E)}}{\hbar}$$
+For a wide wall this is close to a constant times $\textcolor{c2}{e^{-2\kappa d}}$
+\columnbreak
+\begin{js}[size=940x640, sliders="d=0.5:6:2:0.1", hint="Move the slider to make the wall wider", alt="The transmission probability T against E / V0. The classical answer jumps from 0 to 1 at E = V0. The quantum answer is positive below V0, and above it reaches 1 only at certain energies"]
+const s = 2, d = input.d;   // s: the square root of 2 m V0 / hbar^2
+const T = (e) => { if (e <= 0) return 0; if (Math.abs(e - 1) < 1e-6) return 1 / (1 + (s * d) ** 2 / 4); const q = s * Math.sqrt(Math.abs(1 - e)), S = e < 1 ? Math.sinh(q * d) : Math.sin(q * d); return 1 / (1 + S * S / (4 * e * Math.abs(1 - e))); };
+const g = axes({ x: [-0.12, 3], y: [-0.14, 1.2], equal: false, ticks: false });
+g.path([[0, 0], [1, 0], [1, 1], [3, 1]], { color: 'muted', dash: true, width: 4 }); g.curve(T, { from: 0, color: 'c2', width: 7 });
+[1, 2, 3].forEach((k) => g.text(String(k), k, 0, { size: 28, color: 'text', align: k === 3 ? 'right' : 'center', dy: 26 })); g.text('1', 0, 1, { size: 28, color: 'text', align: 'right', dx: -8 });
+g.text('E / V\u2080', 2.35, 0, { size: 30, dy: 26, align: 'center' }); g.text('T', 0.05, 1.13, { color: 'c2', size: 34 }); g.text('classical', 0.42, 1.07, { color: 'muted', size: 28 });
+\end{js}
+\end{columns}
+
+\slide[scale=1.2]{Example: Twice as Wide}
+A wide wall of width $d$ lets through $1\%$ of the particles. Find $T$ for width $2d$
+
+Use $T\approx e^{-2\kappa d}$, with the constant in front taken to be $1$
+\begin{align}
+e^{-2\kappa(2d)} &= \left(e^{-2\kappa d}\right)^2 \\
+&= (0.01)^2 \\
+&= \textcolor{c2}{0.0001}
+\end{align}
+Only one particle in $10{,}000$ gets through. Twice the width does not halve the number: it squares the probability
+
+\slide{Where Tunneling Shows Up}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{Radioactive decay}
+An alpha particle is held in a nucleus by a barrier higher than its energy, and it leaks out
+
+In 1928 Gamow, and independently Gurney and Condon, used this to explain why half-lives range from fractions of a second to billions of years: the exponent $2\kappa d$ depends on the energy
+\end{box}
+\columnbreak
+\begin{box}[color=c2]{Seeing single atoms}
+A \textcolor{c2}{scanning tunneling microscope} holds a sharp tip just above a surface. Electrons tunnel across the gap
+
+For a typical metal $\kappa$ is about $1.1$ per angstrom. Moving the tip away by one angstrom multiplies the current by
+$$e^{-2(1.1)(1)}=0.110\ldots$$
+\end{box}
+\end{columns}
+\begin{question}
+Why can such a microscope feel a bump smaller than one atom?
+\end{question}

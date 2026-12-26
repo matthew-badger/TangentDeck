@@ -1,0 +1,6 @@
+# The same line endings on every computer, so that a build is the same everywhere
+* text=auto eol=lf
+# Built files, left out of the language statistics
+docs/TangentDeck.html linguist-generated
+docs/play.html linguist-generated
+docs/lectures/*.html linguist-generated

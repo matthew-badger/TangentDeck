@@ -1,0 +1,324 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+\tangentdeck{0.1}
+\title{The Fundamental Theorem of Calculus}
+\course{Calculus}
+\author{Your name}
+\date{A sample lecture}
+\theme{tangent}
+\timers{advance}
+
+\titleslide
+
+\slide{The Area So Far}
+\begin{columns}[4 8]
+Start at $0$ and sweep to the right. Call the signed area so far
+$$\textcolor{c2}{g(x)}=\int_0^x\textcolor{c1}{f(t)}\,dt$$
+Area below the axis counts as negative
+\begin{question}
+When does $\textcolor{c2}{g}$ go up fastest? When does it go down?
+\end{question}
+\columnbreak
+\begin{js}[size=1060x760, hint="Drag left and right on the graph", alt="Above: a wavy function f with the signed area from 0 to x shaded. Below: the area so far plotted against x. It rises where f is positive and falls where f is negative"]
+const f = (t) => 0.4 + 1.5 * Math.sin(1.2 * t), G = (x) => 0.4 * x + 1.25 * (1 - Math.cos(1.2 * x));
+if (state.x === undefined) state.x = state.far = 1; const x = state.x; state.far = Math.max(state.far, x);
+const a = axes({ box: [0, 0, w, 390], x: [-0.3, 7.6], y: [-1.5, 2.3], equal: false, ticks: false, pad: 24 });
+const b = axes({ box: [0, 380, w, 380], x: [-0.3, 7.6], y: [-0.6, 4.2], equal: false, ticks: false, pad: 24 });
+// color by sign: positive in one color, negative in another
+for (let t = 0; t < x; t += 0.02) { const v = f(t); ctx.fillStyle = colors[v > 0 ? 'c1' : 'c3']; ctx.globalAlpha = 0.35; ctx.fillRect(a.X(t), Math.min(a.Y(0), a.Y(v)), a.X(0.021) - a.X(0), Math.abs(a.Y(v) - a.Y(0))); }
+ctx.globalAlpha = 1; a.curve(f, { from: 0, color: 'c1' });
+a.line(x, -9, x, 9, { color: 'muted', width: 2, dash: true }); b.line(x, -9, x, 9, { color: 'muted', width: 2, dash: true });
+b.curve(G, { from: 0, to: Math.max(state.far, 0.01), color: 'c2' }); b.dot(x, G(x), { color: 'c2', r: 14 }); a.dot(x, f(x), { color: 'c1', r: 12 });
+a.text('y = f(t)', 2.4, 1.95, { color: 'c1' }); b.text('area so far = ' + G(x).toFixed(2), 0.15, 3.75, { color: 'c2' });
+onPointer((p) => { if (p.down) { state.x = Math.max(0, Math.min(7.5, a.x(p.x))); redraw(); } });
+\end{js}
+\end{columns}
+
+\slide{Watch $g$ Draw Itself}
+\begin{js}[still=10, size=1680x740, hint="Click to watch it again", alt="A sweep from left to right under the curve f. As it passes, the graph of the area so far is drawn below. It has a peak where f crosses zero on the way down, and a valley where f crosses zero on the way up"]
+const f = (t) => 1.5 * Math.cos(1.1 * t) * Math.exp(-0.08 * t) + 0.15, N = 900, G = [0]; for (let k = 0; k < N; k++) G.push(G[k] + f((k + 0.5) * 9 / N) * 9 / N);
+onFrame((s) => {
+  const x = Math.min(9, 0.9 * s), n = Math.round(x / 9 * N); ctx.clearRect(0, 0, w, h);
+  const a = axes({ box: [0, 0, w, 380], x: [-0.2, 9.2], y: [-1.4, 1.8], equal: false, ticks: false, pad: 20 }), b = axes({ box: [0, 370, w, 370], x: [-0.2, 9.2], y: [-0.7, 2.7], equal: false, ticks: false, pad: 20 });
+  for (let t = 0; t < x; t += 0.02) { const v = f(t); ctx.fillStyle = colors[v > 0 ? 'c1' : 'c3']; ctx.globalAlpha = 0.35; ctx.fillRect(a.X(t), Math.min(a.Y(0), a.Y(v)), a.X(0.021) - a.X(0), Math.abs(a.Y(v) - a.Y(0))); } ctx.globalAlpha = 1;
+  a.curve(f, { from: 0, to: 9, color: 'c1' }); if (n > 1) b.path(G.slice(0, n + 1).map((v, k) => [k * 9 / N, v]), { color: 'c2', width: 7 });
+  a.line(x, -9, x, 9, { color: 'muted', width: 2, dash: true }); b.line(x, -9, x, 9, { color: 'muted', width: 2, dash: true }); b.dot(x, G[n], { color: 'c2', r: 13 });
+  a.text('f', 0.55, 1.62, { color: 'c1', size: 38 }); b.text('g, the area so far', 0.25, 2.4, { color: 'c2', size: 38 });
+});
+onPointer((p) => { if (p.type === 'down') redraw(); });
+\end{js}
+What does $f$ do at the moment when $\textcolor{c2}{g}$ reaches a peak?
+
+\slide{Slopes of $g$, Heights of $f$}
+\begin{columns}[4 8]
+Compare two numbers at each $x$
+
+\begin{itemize}
+\item the \textcolor{c1}{height} of $f$
+\item the \textcolor{c2}{slope} of $g$
+\end{itemize}
+
+\begin{question}
+What do you notice?
+\end{question}
+\columnbreak
+\begin{js}[size=1060x760, sliders="x=0.1:7.5:1.3:0.05", hint="Move the slider and compare the two numbers", alt="Above: the height of f at x. Below: the tangent line to g at the same x. The slope of the line always equals the height"]
+const f = (t) => 0.4 + 1.5 * Math.sin(1.2 * t), G = (x) => 0.4 * x + 1.25 * (1 - Math.cos(1.2 * x)), x = input.x;
+const a = axes({ box: [0, 0, w, 390], x: [-0.3, 7.6], y: [-1.5, 2.3], equal: false, ticks: false, pad: 24 });
+const b = axes({ box: [0, 380, w, 380], x: [-0.3, 7.6], y: [-0.6, 4.2], equal: false, ticks: false, pad: 24 });
+const show = (v) => v.toFixed(2).replace('-', '\u2212');
+a.curve(f, { from: 0, color: 'muted', width: 4 }); a.line(x, 0, x, f(x), { color: 'c1', width: 10 }); a.dot(x, f(x), { color: 'c1', r: 13 });
+b.curve(G, { from: 0, color: 'muted', width: 4 }); b.line(x - 0.8, G(x) - 0.8 * f(x), x + 0.8, G(x) + 0.8 * f(x), { color: 'c2', width: 8 }); b.dot(x, G(x), { color: 'c2', r: 13 });
+a.text('height of f: ' + show(f(x)), 2.4, 1.95, { color: 'c1', size: 34 }); b.text('slope of g: ' + show(f(x)), 0.15, 3.75, { color: 'c2', size: 34 });
+\end{js}
+\end{columns}
+
+\section{Part 1: The area has a derivative}
+
+\slide{The Fundamental Theorem, Part 1}
+\begin{theorem}{FTC1}
+If $f$ is continuous on $[a,b]$, then the function
+$$\textcolor{c2}{g(x)}=\int_a^x\textcolor{c1}{f(t)}\,dt$$
+is differentiable on $(a,b)$, and
+$$\textcolor{c2}{g'(x)}=\textcolor{c1}{f(x)}$$
+\end{theorem}
+\begin{box}[color=c3]{In words}
+The area so far grows at a rate equal to the height of the curve
+\end{box}
+
+\slide{Why FTC1 Is True}
+\begin{columns}[1 1]
+Let $h>0$. Moving from $x$ to $x+h$ adds one strip of area
+
+Let $\textcolor{c3}{m}$ and $\textcolor{c2}{M}$ be the smallest and largest values of $f$ on the strip. Compare with two rectangles of width $h$
+$$\textcolor{c3}{m}\,h\le g(x+h)-g(x)\le\textcolor{c2}{M}\,h$$
+Divide by $h$
+$$\textcolor{c3}{m}\le\frac{g(x+h)-g(x)}{h}\le\textcolor{c2}{M}$$
+As $h\to0$, both $\textcolor{c3}{m}$ and $\textcolor{c2}{M}$ tend to $f(x)$, because $f$ is continuous
+
+\goto{negative}{And when $h<0$?}
+\columnbreak
+\begin{js}[size=800x700, sliders="h=0.02:1.6:1.6:0.02", hint="Move the slider to make $h$ smaller", alt="A strip of area under an increasing curve from x to x + h, held between a rectangle of height m and a taller one of height M. As h shrinks, both heights approach f(x)"]
+const f = (t) => 1 + 0.3 * t * t * (1 - t / 9), x = 1.2, d = input.h, lo = f(x), hi = f(x + d);
+const F = (t) => t + 0.1 * t ** 3 - t ** 4 / 120, q = (F(x + d) - F(x)) / d;
+const g = axes({ x: [-0.4, 3.6], y: [-0.5, 3.6], equal: false, ticks: false });
+const box = (y, c) => { ctx.strokeStyle = colors[c]; ctx.lineWidth = 5; ctx.strokeRect(g.X(x), g.Y(y), g.X(x + d) - g.X(x), g.Y(0) - g.Y(y)); };
+g.area(f, 0, x); g.area(f, x, x + d, { color: 'c4', alpha: 0.45 }); box(hi, 'c2'); box(lo, 'c3'); g.curve(f, { from: -0.4 });
+g.line(-0.4, lo, x, lo, { color: 'c3', dash: true, width: 2 }); g.line(-0.4, hi, x, hi, { color: 'c2', dash: true, width: 2 });
+g.text('x', x, 0, { align: 'center', dy: 26 }); if (d > 0.5) g.text('x+h', x + d, 0, { align: 'center', dy: 26 });
+g.text('m = ' + lo.toFixed(3), 0.1, 3.4, { color: 'c3' }); g.text('strip/h = ' + q.toFixed(3), 0.1, 3.12, { color: 'c4' }); g.text('M = ' + hi.toFixed(3), 0.1, 2.84, { color: 'c2' });
+\end{js}
+\end{columns}
+
+\slide[scale=1.15]{Example: Differentiate an Integral}
+Find the derivative of $\displaystyle g(x)=\int_0^x\sqrt{1+t^2}\,dt$
+
+The integrand is continuous, and FTC1 says to evaluate it at the upper limit
+$$g'(x)=\textcolor{c2}{\sqrt{1+x^2}}$$
+\begin{note}{}
+We never needed a formula for $g(x)$
+\end{note}
+\begin{flushright}
+\accent{Next slide: You Try}
+\end{flushright}
+
+\slide[scale=1.3]{You Try}
+\begin{youtry}[60]{FTC1}
+Find the derivative of $\displaystyle g(x)=\int_2^x\cos\left(t^3\right)dt$
+\end{youtry}
+
+\slide[scale=1.3]{You Try: Solution}
+Find the derivative of $\displaystyle g(x)=\int_2^x\cos\left(t^3\right)dt$
+
+Evaluate the integrand at the upper limit
+$$g'(x)=\textcolor{c2}{\cos\left(x^3\right)}$$
+The lower limit $2$ is a constant, and it plays no part
+
+\slide[scale=1.15]{Example: The Upper Limit Moves Faster}
+Find the derivative of $\displaystyle k(x)=\int_0^{x^2}\sqrt{1+t^2}\,dt$
+
+This is $k(x)=\textcolor{c1}{g}(\textcolor{c3}{x^2})$, where $\textcolor{c1}{g}$ is the function of the first example. Use the chain rule
+\begin{align}
+k'(x) &= \textcolor{c1}{g'}(\textcolor{c3}{x^2})\cdot\textcolor{c3}{2x} \\
+&= \textcolor{c1}{\sqrt{1+(\textcolor{c3}{x^2})^2}}\cdot\textcolor{c3}{2x} \\
+&= \textcolor{c2}{2x\sqrt{1+x^4}}
+\end{align}
+\slide{Science: The Euler Spiral}
+\begin{columns}[1 1]
+Follow the point $(C(x),S(x))$ as $x$ grows
+\begin{align}
+C(x) &= \int_0^x\cos\left(\pi t^2/2\right)dt \\
+S(x) &= \int_0^x\sin\left(\pi t^2/2\right)dt
+\end{align}
+By FTC1, its velocity is a unit vector with \textcolor{c2}{angle $\pi x^2/2$}. The distance traveled is $x$, and the curve turns more and more sharply
+
+Road and railway engineers use this curve to lead into a bend: the driver turns the wheel at a steady rate
+\columnbreak
+\begin{js}[size=800x700, sliders="x=0:5:1:0.02", hint="Move the slider to travel along the curve", alt="The Euler spiral traced out to distance x from the origin. It starts almost straight and curls ever more tightly around the point (0.5, 0.5)"]
+const N = 2000, X = input.x, P = [[0, 0]]; let c = 0, s = 0; const dt = X / N;
+for (let k = 0; k < N && X > 0; k++) { const t = (k + 0.5) * dt, u = Math.PI * t * t / 2; c += Math.cos(u) * dt; s += Math.sin(u) * dt; P.push([c, s]); }
+const g = axes({ x: [-0.1, 1], y: [-0.1, 0.85], ticks: 0.5 });
+g.path(P, { width: 5 }); const v = Math.PI * X * X / 2;
+g.arrow(c, s, c + 0.13 * Math.cos(v), s + 0.13 * Math.sin(v), { color: 'c2', width: 7 }); g.dot(c, s, { r: 11 });
+\end{js}
+\end{columns}
+
+\section{Part 2: Antiderivatives find areas}
+
+\slide{The Fundamental Theorem, Part 2}
+\begin{theorem}{FTC2}
+If $f$ is continuous on $[a,b]$ and $F'=f$, then
+$$\int_a^b f(x)\,dx=F(b)-F(a)$$
+\end{theorem}
+\begin{proof}
+Let $g(x)=\int_a^xf(t)\,dt$. By FTC1, $g'=f=F'$, and two functions with the same derivative on an interval differ by a constant: $F(x)=g(x)+C$
+$$F(b)-F(a)=g(b)-g(a)=\int_a^bf(t)\,dt-0$$
+\end{proof}
+\begin{box}[color=c3]{What it buys}
+No limits of sums: find an antiderivative, and subtract its values at the endpoints
+\end{box}
+
+\slide{Example: Area Under the Cosine}
+\begin{columns}[5 7]
+Find the area under $y=\cos x$ from $0$ to $b$
+
+An antiderivative of $\cos x$ is $\sin x$
+\begin{align}
+\int_0^b\cos x\,dx &= \sin x\Big]_0^b \\
+&= \sin b-\sin 0 \\
+&= \textcolor{c2}{\sin b}
+\end{align}
+The area equals the length of the \textcolor{c2}{vertical segment}
+\columnbreak
+\begin{js}[size=940x700, hint="Drag the point $b$", alt="Left: the quarter circle of radius 1 with angle b and a vertical segment of length sin b. Right: the area under the cosine from 0 to b. Dragging b shows that the two numbers agree"]
+if (state.b === undefined) state.b = 0.9; const b = state.b, H = Math.PI / 2;
+const g = axes({ box: [330, 60, 610, 600], x: [-0.12, 1.75], y: [-0.2, 1.25], ticks: false });
+g.area(Math.cos, 0, b, { color: 'c2', alpha: 0.35 }); g.curve(Math.cos, { from: 0, to: H }); g.line(b, 0, b, Math.cos(b), { color: 'c2', width: 4 });
+g.dot(b, 0, { color: 'c2', r: 14 }); g.text('b', b, 0, { color: 'c2', size: 34, align: 'center', dy: 36 }); g.text('y = cos x', 0.75, 1, { color: 'curve' });
+const c = axes({ box: [0, 200, 350, 320], x: [-0.08, 1.12], y: [-0.08, 1.12], ticks: false, grid: false, pad: 20 });
+const arc = []; for (let k = 0; k <= 60; k++) arc.push([Math.cos(H * k / 60), Math.sin(H * k / 60)]);
+c.path(arc, { color: 'muted', width: 3 }); c.line(0, 0, Math.cos(b), Math.sin(b), { color: 'ink', width: 3 }); c.line(Math.cos(b), 0, Math.cos(b), Math.sin(b), { color: 'c2', width: 7 });
+ctx.font = "32px 'JetBrains Mono', monospace"; ctx.fillStyle = colors.c2; ctx.textAlign = 'left'; ctx.fillText('area = sin b = ' + (Math.trunc(Math.sin(b) * 1000) / 1000).toFixed(3) + (b === H ? '' : '...'), 30, 60);
+onPointer((p) => { if (p.down) { let v = Math.max(0, Math.min(H, g.x(p.x))); if (H - v < 0.03) v = H; state.b = v; redraw(); } });
+\end{js}
+\end{columns}
+\begin{flushright}
+\accent{Next slide: You Try}
+\end{flushright}
+
+\slide[scale=1.3]{You Try}
+\begin{youtry}[60]{FTC2}
+Evaluate $\displaystyle\int_0^\pi\sin x\,dx$
+\end{youtry}
+
+\slide{You Try: Solution}
+\begin{columns}[1 1]
+Evaluate $\displaystyle\int_0^\pi\sin x\,dx$
+
+An antiderivative of $\sin x$ is $-\cos x$
+\begin{align}
+\int_0^\pi\sin x\,dx &= -\cos x\Big]_0^\pi \\
+&= -\cos\pi-(-\cos0) \\
+&= 1+1=\textcolor{c2}{2}
+\end{align}
+The area under one arch of the sine curve is exactly $2$
+\columnbreak
+\begin{plot}
+f = sin(x)
+domain = -0.3:3.45
+range = -0.3:1.3
+area = 0:pi
+aspect = equal
+size = 780
+xticks = pi/2
+yticks = 0.5
+alt = One arch of y = sin x from 0 to pi with the area under it shaded
+\end{plot}
+\end{columns}
+
+\slide{Example: Areas That Cancel}
+\begin{columns}[1 1]
+Evaluate $\displaystyle\int_0^3\left(x^2-2x\right)dx$
+
+An antiderivative of $x^2-2x$ is $\dfrac{x^3}{3}-x^2$
+\begin{align}
+\int_0^3\left(x^2-2x\right)dx &= \left(\frac{x^3}{3}-x^2\right)\bigg]_0^3 \\
+&= (9-9)-0=\textcolor{c2}{0}
+\end{align}
+From $0$ to $2$ the curve lies below the axis, and that part counts as $-\frac43$. From $2$ to $3$ it adds $\frac43$
+\columnbreak
+\begin{plot}
+f = x^2-2x
+domain = -0.5:3.4
+range = -1.5:3.6
+area = 0:3
+size = 780x660
+xticks = 1
+yticks = 1
+alt = The parabola y = x squared minus 2x with the regions between it and the axis from 0 to 3 shaded. One lies below the axis and one above
+\end{plot}
+\end{columns}
+
+\slide{A Trap}
+\begin{columns}[1 1]
+What is wrong here?
+\begin{align}
+\int_{-1}^1\frac{1}{x^2}\,dx &= -\frac1x\,\Big]_{-1}^1 \\
+&= -1-1=\alert{-2}
+\end{align}
+The function is never negative, and its integral cannot be $-2$
+
+\pause
+\begin{box}[color=c3]{Check the hypothesis}
+FTC2 asks for $f$ to be continuous on all of $[a,b]$. Here $f(x)=1/x^2$ has no value at $0$, and it is not even bounded nearby
+\end{box}
+\columnbreak
+\begin{plot}
+f = 1/x^2
+domain = -2:2
+range = -1:9
+size = 780x660
+xticks = 1
+yticks = 2
+alt = The graph of y = 1 over x squared. Both branches rise without bound near x = 0
+\end{plot}
+\end{columns}
+
+\slide{Velocity and Position}
+\begin{columns}[1 1]
+If a drone has velocity $v(t)=s'(t)$, then its height $s$ is an antiderivative of $v$
+$$\int_a^bv(t)\,dt=s(b)-s(a)$$
+The integral of the velocity is the change in height
+\columnbreak
+\begin{example}{How high does it go?}
+A drone takes off with velocity $v(t)=29.4-9.8t$ meters per second. It climbs until $v(3)=0$
+\begin{align}
+\int_0^3(29.4-9.8t)\,dt &= \left(29.4t-4.9t^2\right)\Big]_0^3 \\
+&= 88.2-44.1 \\
+&= \textcolor{c2}{44.1}\text{ meters}
+\end{align}
+\end{example}
+\end{columns}
+\begin{box}[color=c3]{Two halves of one theorem}
+Differentiation undoes integration, and integration undoes differentiation up to a constant
+\end{box}
+
+\appendix
+\slide[label=negative, scale=1.1]{When $h$ Is Negative}
+Let $h<0$. Now $x+h$ lies to the left of $x$, and the strip from $x+h$ to $x$ has width $-h>0$
+
+Let $\textcolor{c3}{m}$ and $\textcolor{c2}{M}$ be the smallest and largest values of $f$ on that strip
+$$\textcolor{c3}{m}\,(-h)\le g(x)-g(x+h)\le\textcolor{c2}{M}\,(-h)$$
+Divide by $-h>0$
+$$\textcolor{c3}{m}\le\frac{g(x)-g(x+h)}{-h}\le\textcolor{c2}{M}$$
+The fraction in the middle equals $\dfrac{g(x+h)-g(x)}{h}$. We have the same inequality as before, and both ends tend to $f(x)$ as $h\to0$
+
+\slide[scale=1.2]{Extra Example: The Lower Limit Moves}
+Find the derivative of $\displaystyle g(x)=\int_x^3\sin\left(t^2\right)dt$
+
+FTC1 needs $x$ as the \emph{upper} limit. Trade the limits, and the sign changes
+\begin{align}
+g(x) &= \textcolor{c3}{-}\int_3^x\sin\left(t^2\right)dt \\
+g'(x) &= \textcolor{c2}{-\sin\left(x^2\right)}
+\end{align}
+The minus sign makes sense: moving $x$ to the right takes area away

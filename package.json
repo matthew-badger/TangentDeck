@@ -1,0 +1,21 @@
+{
+  "name": "tangentdeck",
+  "version": "0.1.0",
+  "description": "A free, open source editor for lectures and talks. Write in a LaTeX-like language, much as in Beamer, and present in a browser with interactive figures",
+  "author": "Matthew Badger",
+  "license": "MPL-2.0",
+  "homepage": "https://tangentdeck.com",
+  "repository": "github:matthew-badger/TangentDeck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/source-sans-3": "5.3.2",
+    "@fontsource/spectral": "5.3.1",
+    "katex": "0.16.47",
+    "speech-rule-engine": "4.1.6"
+  }
+}

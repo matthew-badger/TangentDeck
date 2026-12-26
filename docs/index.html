@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+     distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. TangentDeck. Copyright 2026 Matthew Badger -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TangentDeck: interactive slides for lectures and talks</title>
+<meta name="description" content="A free, open source editor for lectures and talks. Write in a LaTeX-like language, much as in Beamer, and present in a browser with interactive figures">
+<link rel="canonical" href="https://tangentdeck.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TangentDeck">
+<meta property="og:title" content="TangentDeck: slides that move with you">
+<meta property="og:description" content="A free, open source editor for lectures and talks. Write in a LaTeX-like language, much as in Beamer, and present in a browser with interactive figures">
+<meta property="og:url" content="https://tangentdeck.com/">
+<meta property="og:image" content="https://tangentdeck.com/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Slides that move with you. Three cards drawn in pencil: Tangent, Deck, and a green hill with a straight line that touches it">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "TangentDeck", "url": "https://tangentdeck.com/", "description": "A free, open source editor for lectures and talks. Write in a LaTeX-like language, much as in Beamer, and present in a browser with interactive figures", "image": "https://tangentdeck.com/images/share.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Windows, macOS, Linux", "browserRequirements": "A modern web browser", "softwareVersion": "0.1.0", "isAccessibleForFree": true, "license": "https://mozilla.org/MPL/2.0/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Matthew Badger"}}</script>
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="images/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#examples">Skip to the examples</a>
+
+<main id="blocks">
+
+<section class="block hero">
+  <header>
+    <a class="brand" href="#top"><img src="images/logo-with-name.svg" alt="TangentDeck" width="270" height="55"></a>
+    <nav aria-label="Main">
+      <a href="#examples">Examples</a>
+      <a href="#learn">Learn</a>
+      <a href="#feedback">Feedback</a>
+    </nav>
+  </header>
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1>Slides that move with&nbsp;you</h1>
+      <p class="lead">Write your talk in a LaTeX-like language. Present it in a browser, with interactive figures</p>
+      <p class="buttons"><a class="btn main" href="#download">Download</a> <a class="btn" href="TangentDeck.html">Try it in your browser</a></p>
+      <p class="small">Free and open source. Version 0.1, a beta</p>
+    </div>
+    <div class="deck" id="deck">
+      <img class="card back" src="images/card-back.webp" alt="" width="1236" height="810">
+      <img class="card middle" src="images/card-middle.webp" alt="" width="1236" height="810">
+      <div class="card front" id="front">
+        <img src="images/card-front.webp" alt="Three cards drawn in pencil. The first two say Tangent and Deck. The last shows a green hill under a blue sky, with a straight line that touches the hill" width="1236" height="810">
+        <svg id="touch" viewBox="-206 -135 412 270" aria-hidden="true">
+          <clipPath id="win"><rect x="-182" y="-111" width="364" height="222"/></clipPath>
+          <g clip-path="url(#win)"><path id="tan" d="M-700 .6 C-300 -1 -120 1 0 0 S400 -.8 700 .4" fill="none" stroke="#fff" stroke-width="9.500" transform="translate(9 -24) rotate(-22)"/></g>
+          <circle id="dot" r="8" cx="9" cy="-20" fill="#fff" stroke="#0C3B39" stroke-width="4"/>
+        </svg>
+      </div>
+      <p class="hint">Move along the hill</p>
+    </div>
+  </div>
+</section>
+
+<section class="block live">
+  <div class="wrap live-in">
+    <div class="live-text">
+      <h2>This slide is real</h2>
+      <p class="lead" id="live-say">Drag left and right on the graph. The area so far fills in below</p>
+      <div class="picks" role="group" aria-label="Choose a slide">
+        <button type="button" aria-pressed="true" data-src="lectures/fundamental-theorem.html#2" data-say="Drag left and right on the graph. The area so far fills in below">Sweep out an area</button>
+        <button type="button" aria-pressed="false" data-src="lectures/moon.html#8" data-say="Drag the Moon around the Earth and watch its shape change">Move the Moon</button>
+        <button type="button" aria-pressed="false" data-src="lectures/chords.html#2" data-say="Press two keys. Some pairs sound smooth and some sound rough">Play two notes</button>
+        <button type="button" aria-pressed="false" data-src="lectures/ser-y-estar.html#12" data-say="Click a place in the room. The cat goes there, and the sentence follows">Find the cat</button>
+      </div>
+    </div>
+    <div class="screen"><iframe id="live" title="A slide you can use" src="lectures/fundamental-theorem.html#2" loading="lazy" allow="fullscreen; autoplay"></iframe></div>
+  </div>
+</section>
+
+<span class="anchor" id="examples"></span>
+<section class="block examples">
+  <div class="wrap">
+    <h2>Made with TangentDeck</h2>
+    <p class="lead">Twelve lectures, from calculus to a sonnet. Pick a card, and it opens as your audience would see it</p>
+    <ul class="cards" id="cards">
+      <li><a href="lectures/fundamental-theorem.html"><img src="images/lecture-fundamental-theorem.webp" alt="" width="960" height="494" loading="lazy"><b>Calculus</b><span>The Fundamental Theorem</span></a></li>
+      <li><a href="lectures/great-wave.html"><img src="images/lecture-great-wave.webp" alt="" width="960" height="494" loading="lazy"><b>Art history</b><span>Looking at The Great Wave</span></a></li>
+      <li><a href="lectures/chords.html"><img src="images/lecture-chords.webp" alt="" width="960" height="494" loading="lazy"><b>Music</b><span>Why chords sound right</span></a></li>
+      <li><a href="lectures/sato-tate.html"><img src="images/lecture-sato-tate.webp" alt="" width="960" height="494" loading="lazy"><b>Number theory</b><span>A research talk on Sato&ndash;Tate</span></a></li>
+      <li><a href="lectures/moon.html"><img src="images/lecture-moon.webp" alt="" width="960" height="494" loading="lazy"><b>Science for children</b><span>Why does the Moon change shape?</span></a></li>
+      <li><a href="lectures/binary-search.html"><img src="images/lecture-binary-search.webp" alt="" width="960" height="494" loading="lazy"><b>Computer science</b><span>Binary search and its hidden bug</span></a></li>
+      <li><a href="lectures/map-and-pump.html"><img src="images/lecture-map-and-pump.webp" alt="" width="960" height="494" loading="lazy"><b>History</b><span>The map and the pump</span></a></li>
+      <li><a href="lectures/waves.html"><img src="images/lecture-waves.webp" alt="" width="960" height="494" loading="lazy"><b>Quantum mechanics</b><span>Waves in a box and through a wall</span></a></li>
+      <li><a href="lectures/ser-y-estar.html" lang="es"><img src="images/lecture-ser-y-estar.webp" alt="" width="960" height="494" loading="lazy"><b lang="en">Spanish</b><span>Ser y estar</span></a></li>
+      <li><a href="lectures/multiplications.html"><img src="images/lecture-multiplications.webp" alt="" width="960" height="494" loading="lazy"><b>Linear algebra</b><span>How many multiplications?</span></a></li>
+      <li><a href="lectures/sonnet.html"><img src="images/lecture-sonnet.webp" alt="" width="960" height="494" loading="lazy"><b>Literature</b><span>Reading Sonnet 73</span></a></li>
+      <li><a href="lectures/statistics.html"><img src="images/lecture-statistics.webp" alt="" width="960" height="494" loading="lazy"><b>First day of class</b><span>Welcome to statistics</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block why">
+  <div class="wrap">
+    <div class="tiles">
+      <div class="tile t1" data-drift="-.03"><h3>You know most of it already</h3><p>Sections, <code>\pause</code>, <code>align</code>, theorems, and columns work much as they do in LaTeX and Beamer</p></div>
+      <div class="tile t2" data-drift=".03"><h3>One file, nothing to install</h3><p>TangentDeck is a single web page that works without a connection. Your decks are plain text files, and they stay on your computer</p></div>
+      <div class="tile t3" data-drift="-.04"><h3>Your audience keeps the talk</h3><p>Publish makes one web page that anyone can open, with every figure still working. Save PDF makes a page for each slide</p></div>
+      <div class="tile t4" data-drift=".02"><h3>For any subject</h3><p>Formulas, graphs, code, verse, tables, and timed problems each have a command. A figure can be anything else, such as a map to explore or a keyboard to play</p></div>
+    </div>
+  </div>
+</section>
+
+<span class="anchor" id="learn"></span>
+<section class="block learn">
+  <div class="wrap">
+    <h2>Your first slide</h2>
+    <p class="lead">Type in the dark box, and the slide follows. Change a word, or replace <code>sky</code> with <code>chalkboard</code></p>
+    <div class="pair">
+      <div>
+        <div class="source"><pre aria-hidden="true"></pre><textarea id="source" rows="18" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The source of a short talk. The slide follows what you type">\title{A First Talk}
+\author{Your name}
+\theme{sky}
+\scale{1.5}
+
+\titleslide
+
+\slide{Why Is the Sky Blue?}
+Sunlight holds every color
+\pause
+\begin{itemize}
+\item Air \alert{scatters} blue more than red
+\item Blue reaches us from the whole sky
+\end{itemize}
+\pause
+\begin{question}
+Why is a sunset red?
+\end{question}</textarea></div>
+        <p class="say"><button type="button" id="over">Start over</button> <span id="warn" role="status"></span></p>
+      </div>
+      <iframe class="result" id="result" title="The slide made by this source" src="play.html" loading="lazy"></iframe>
+    </div>
+    <ol class="steps">
+      <li><b>Open</b> TangentDeck.html in your browser. Click <b class="nb">{ } source</b> at the bottom right, or press <kbd>e</kbd>, to see the source</li>
+      <li><b>Write</b> your slides. Insert, <kbd>Ctrl</kbd>+<kbd>K</kbd>, finds any command and shows what it makes</li>
+      <li><b>Present</b> with the arrow keys. Publish or save a PDF when you are done</li>
+    </ol>
+    <p class="more"><a href="start.html">More to help you start</a>, with a file that teaches your AI assistant to write whole decks</p>
+  </div>
+</section>
+
+<span class="anchor" id="figures"></span>
+<section class="block ask">
+  <div class="wrap">
+    <h2>Your first figure</h2>
+    <p class="lead">Say what it should show. The AI assistant you already use writes the code</p>
+    <div class="ask-in">
+      <ol>
+        <li><h3>Describe it</h3><p class="said">A seesaw with a child on each side. I can drag either child along the board, and it tips until the two sides balance</p></li>
+        <li><h3>Ask your assistant</h3><p>TangentDeck turns your words into a full prompt. Copy it into ChatGPT, Claude, Gemini, or another assistant</p></li>
+        <li><h3>Paste the reply</h3><p>The figure runs at once. Try it, ask for changes, and put it on your slide</p></li>
+      </ol>
+      <div>
+        <div class="screen"><iframe id="figure" title="A slide with a seesaw you can use" src="play.html" loading="lazy"></iframe></div>
+        <p class="small">An assistant wrote this figure from the words in step 1</p>
+      </div>
+    </div>
+    <p class="fine">TangentDeck never contacts an assistant itself, so it needs no account and no key. The figure is code in your own deck, and it works without a connection</p>
+  </div>
+</section>
+<script type="text/plain" id="figure-deck">
+\title{A First Figure}
+
+\slide{Balance the Seesaw}
+\begin{js}[size=1680x740, hint="Drag either child along the board", alt="A seesaw with a child of 30 kilograms on the left and a child of 20 kilograms on the right. Under each one is the weight times its distance from the middle. The board tips toward the larger product"]
+if (state.left === undefined) { state.left = 1; state.right = 2.5; state.hold = ''; }
+const M = 190, px = w / 2, py = 400;                      // units to a meter, and where the board turns
+const L = 30 * state.left, R = 20 * state.right;          // weight times distance on each side
+const tilt = Math.max(-0.2, Math.min(0.2, (R - L) / 130)), cos = Math.cos(tilt), sin = Math.sin(tilt);
+const at = (x, up) => [px + x * cos + up * sin, py + x * sin - up * cos];    // a place on the tilted board
+
+// the ground and the support
+ctx.lineWidth = 4; ctx.strokeStyle = colors.muted; ctx.fillStyle = colors.muted;
+ctx.beginPath(); ctx.moveTo(60, 570); ctx.lineTo(w - 60, 570); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(px, py + 8); ctx.lineTo(px - 70, 570); ctx.lineTo(px + 70, 570); ctx.closePath(); ctx.fill();
+
+// the board, with a mark at each half meter
+ctx.save(); ctx.translate(px, py); ctx.rotate(tilt);
+ctx.fillStyle = colors.ink; ctx.fillRect(-3.6 * M, -9, 7.2 * M, 18);
+ctx.fillStyle = colors.background;
+for (let k = -7; k <= 7; k++) if (k) ctx.fillRect(k * M / 2 - 2, -9, 4, 18);
+ctx.restore();
+
+function child(x, size, color, name) {
+  ctx.save(); ctx.translate(...at(x * M, 9)); ctx.rotate(tilt); ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(-34 * size, -120 * size, 68 * size, 120 * size, 30 * size); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -158 * size, 34 * size, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = '600 ' + 30 + 'px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = colors.background;
+  ctx.fillText(name, 0, -48 * size);
+  ctx.restore();
+}
+child(-state.left, 1.2, colors.c1, '30');
+child(state.right, 1, colors.c2, '20');
+
+ctx.font = '40px ' + fonts.text; ctx.textAlign = 'center';
+ctx.fillStyle = colors.c1; ctx.fillText('30 kg \u00d7 ' + state.left.toFixed(1) + ' m = ' + Math.round(L) + ' kg\u00b7m', w * 0.2, 670);
+ctx.fillStyle = colors.c2; ctx.fillText('20 kg \u00d7 ' + state.right.toFixed(1) + ' m = ' + Math.round(R) + ' kg\u00b7m', w * 0.8, 670);
+ctx.fillStyle = colors.ink; ctx.fillText(Math.abs(L - R) < 0.5 ? 'Balanced' : L > R ? 'Left goes down' : 'Right goes down', px, 670);
+
+onPointer((p) => {
+  const x = ((p.x - px) * cos + (p.y - py) * sin) / M;    // meters along the board
+  if (p.type === 'down') state.hold = x < 0 ? 'left' : 'right';
+  if (p.type === 'up') state.hold = '';
+  if (!p.down || !state.hold) return;
+  const d = Math.round(10 * (state.hold === 'left' ? -x : x)) / 10;
+  state[state.hold] = Math.max(0.4, Math.min(3.3, d)); redraw();
+});
+\end{js}
+</script>
+
+<span class="anchor" id="download"></span>
+<section class="block download">
+  <div class="wrap two">
+    <div>
+      <h2>Take it with you</h2>
+      <p class="lead">One zip file holds the editor, the twelve lectures with their images, and a page that helps you start</p>
+      <p class="buttons"><a class="btn dark" href="https://github.com/matthew-badger/TangentDeck/releases/latest/download/TangentDeck.zip">Download TangentDeck</a></p>
+      <p class="small">Unpack it and open TangentDeck.html in your browser. In Chrome and Edge, decks also save themselves into a folder</p>
+    </div>
+    <div class="aside">
+      <h3>Only want a look?</h3>
+      <p>The editor also runs <a href="TangentDeck.html">here in your browser</a>. For real work, download it. Your decks then live in a folder of your own, you can use them without a connection, and an update of this site never changes your copy</p>
+      <p>Figures are code. Open decks only from people you trust</p>
+    </div>
+  </div>
+</section>
+
+<span class="anchor" id="feedback"></span>
+<section class="block feedback">
+  <div class="wrap">
+    <h2>Tell me how it went</h2>
+    <div class="notes">
+      <div class="note"><h3>Did you give a talk with it?</h3><p>I would love to see it. With your permission, good examples will have a place on this site</p></div>
+      <div class="note"><h3>Did something break?</h3><p>Send me the deck and say what you expected. Ideas and complaints are welcome too</p></div>
+    </div>
+    <p class="buttons"><a class="btn dark" href="mailto:tangentdeck@gmail.com?subject=TangentDeck">Send Feedback</a> <span class="address">tangentdeck@gmail.com</span></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <img src="images/logo-with-name-dark.svg" alt="TangentDeck" width="220" height="45">
+  <p>Designed by Matthew Badger. The slides you make are yours</p>
+  <p>Portions of this content are &copy;2026 by Matthew Badger. Content available under <a href="about.html">open licenses</a></p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

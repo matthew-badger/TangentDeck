@@ -1,0 +1,210 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+% Sonnet 73 was printed in 1609. The spelling here is modern.
+\tangentdeck{0.1}
+\title{Reading Sonnet 73}
+\course{Introduction to Poetry}
+\author{Your name}
+\date{A sample lecture}
+\slidenumbers{off}
+\footer{none}
+% Gold for the leaves, blue for the evening, orange for the fire
+\begin{theme}{dusk}
+base = chalkboard
+title.align = center
+title.scale = 0.9
+background = #2A1E2B
+ink = #F6EEE3
+muted = #BBA9B8
+title = #F6EEE3
+heading = #E8C170
+kicker = #BBA9B8
+accent = #E8C170
+bullet = #E8C170
+divider.fill = #221723
+c1 = #EBC75C
+c2 = #A9C1F5
+c3 = #FF9E66
+c4 = #E79BE0
+question.edge = #BBA9B8
+question.fill = #372838
+question.label = #D9C8D6
+box.edge = #BBA9B8
+table.head = #BBA9B8
+table.rule = #6E596F
+timer = #E8C170
+timer.track = #46344A
+tray = #BBA9B8
+progress = #E8C170
+\end{theme}
+\theme{dusk}
+
+\titleslide
+
+\slide[align=center]{Listen First}
+\begin{verse}[numbers=5]
+That time of year thou mayst in me behold
+When yellow leaves, or none, or few, do hang
+Upon those boughs which shake against the cold,
+Bare ruin'd choirs, where late the sweet birds sang.
+In me thou see'st the twilight of such day
+As after sunset fadeth in the west,
+Which by and by black night doth take away,
+Death's second self, that seals up all in rest.
+In me thou see'st the glowing of such fire
+That on the ashes of his youth doth lie,
+As the death-bed whereon it must expire,
+Consum'd with that which it was nourish'd by.
+  This thou perceiv'st, which makes thy love more strong,
+  To love that well which thou must leave ere long.
+\end{verse}
+
+\slide[valign=center, align=center, scale=1.6]{}
+Who is speaking?
+
+Who is listening?
+
+\vspace{30px}
+\accent{How do you know?}
+
+\slide[align=center, valign=center, scale=1.5]{The Speaker Is a Time of Year}
+\begin{verse}
+That time of year thou mayst in me behold
+When \textcolor{c1}{yellow leaves}, or none, or few, do hang
+Upon those \textcolor{c1}{boughs} which shake against the cold,
+Bare ruin'd choirs, where late the sweet birds sang.
+\end{verse}
+\pause
+Which month is it?
+
+\slide[valign=center, align=center, scale=1.9]{}
+\textcolor{c1}{yellow leaves}\textcolor<1>{muted}{, or none, or few}
+
+\pause
+\vspace{30px}
+\small{Yellow, then none, then few. The order is wrong}
+
+\small{\textcolor{c1}{Why would he count the leaves and then change his mind?}}
+
+\slide[align=center, valign=center, scale=1.5]{Bare Ruined Choirs}
+\begin{verse}
+Upon those \textcolor<1->{c1}{boughs} which shake against the cold,
+Bare ruin'd \textcolor<1->{c4}{choirs}, where late the \textcolor<2->{c1}{sweet birds} \textcolor<2->{c4}{sang}.
+\end{verse}
+\uncover<1->{A \textcolor{c4}{choir} is a group of singers. It is also the part of a church where they sit}
+
+\uncover<2->{Bare branches turn into a roofless church, and the birds into the people who sang there. England still had many such ruins}
+
+\slide[align=center, valign=center, scale=1.5]{The Speaker Is a Time of Day}
+\begin{verse}
+In me thou see'st the \textcolor{c2}{twilight} of such day
+As after \textcolor{c2}{sunset} fadeth in the west,
+Which by and by \textcolor{c2}{black night} doth take away,
+Death's second self, that seals up all in rest.
+\end{verse}
+\pause
+What is \textcolor{c2}{death's second self}?
+
+\slide[valign=center, align=center, scale=1.7]{}
+\begin{verse}
+Death's second self, that \textcolor{c2}{seals up} all in rest
+\end{verse}
+\pause
+We seal a letter. We seal a tomb
+
+\pause
+\vspace{20px}
+\textcolor{c2}{The word that ends the line is gentle. Is the line?}
+
+\slide[align=center, valign=center, scale=1.5]{The Speaker Is a Fire}
+\begin{verse}
+In me thou see'st the \textcolor{c3}{glowing} of such \textcolor{c3}{fire}
+That on the \textcolor{c3}{ashes} of his youth doth lie,
+As the death-bed whereon it must expire,
+Consum'd with that which it was nourish'd by.
+\end{verse}
+\pause
+What feeds a fire? What puts it out?
+
+\slide[valign=center, align=center, scale=1.6]{}
+\begin{verse}
+\textcolor{c3}{Consum'd} with that which it was \textcolor{c3}{nourish'd} by
+\end{verse}
+\pause
+The wood that fed the flame is now the ash that smothers it
+
+\pause
+\vspace{20px}
+\textcolor{c3}{What has the speaker lived on?}
+
+\slide[scale=1.5]{Three Pictures of One Thing}
+\begin{table}
+& How long it lasts & What is left & Does it come back?
+\textcolor{c1}{The~year} & months & \uncover<1->{a few leaves} & \uncover<2->{in spring}
+\textcolor{c2}{The day} & hours & \uncover<1->{a little light} & \uncover<2->{in the morning}
+\textcolor{c3}{The fire} & minutes & \uncover<1->{a glow} & \uncover<2->{\textcolor{c3}{no}}
+\end{table}
+\uncover<3->{\accent{Each picture is shorter than the last, and closer to the end}}
+
+\slide[align=center, scale=1.5]{Listen to How Each Part Begins}
+\begin{verse}
+That time of year thou \accent{mayst in me behold}
+
+\accent{In me thou see'st} the twilight of such day
+
+\accent{In me thou see'st} the glowing of such fire
+
+This thou \accent{perceiv'st}
+\end{verse}
+\pause
+The poem asks someone to look, four times
+
+\slide[valign=center, align=center, scale=1.35]{}
+\begin{verse}
+This thou perceiv'st, which makes thy love more strong,
+To love that well which thou must \textcolor<1->{c4}{leave} ere long
+\end{verse}
+\pause
+\textcolor{c4}{Leave}, not \emph{lose}. Who is going away?
+
+\slide[scale=1.25]{Argue One Side}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{The poem comforts}
+You see that I am dying, and you love me more for it. Knowing the end makes love stronger
+\end{box}
+\columnbreak
+\begin{box}[color=c2]{The poem pleads}
+The speaker tells the listener what the listener feels. He may be asking for it, not reporting it
+\end{box}
+\end{columns}
+\begin{question}
+Choose a side. Find the one word in the poem that helps you most
+\end{question}
+
+\slide[align=center]{Listen Again}
+\begin{verse}[numbers=5]
+\textcolor{c1}{That time of year thou mayst in me behold}
+\textcolor{c1}{When yellow leaves, or none, or few, do hang}
+\textcolor{c1}{Upon those boughs which shake against the cold,}
+\textcolor{c1}{Bare ruin'd choirs, where late the sweet birds sang.}
+\textcolor{c2}{In me thou see'st the twilight of such day}
+\textcolor{c2}{As after sunset fadeth in the west,}
+\textcolor{c2}{Which by and by black night doth take away,}
+\textcolor{c2}{Death's second self, that seals up all in rest.}
+\textcolor{c3}{In me thou see'st the glowing of such fire}
+\textcolor{c3}{That on the ashes of his youth doth lie,}
+\textcolor{c3}{As the death-bed whereon it must expire,}
+\textcolor{c3}{Consum'd with that which it was nourish'd by.}
+  This thou perceiv'st, which makes thy love more strong,
+  To love that well which thou must leave ere long.
+\end{verse}
+
+\slide[scale=1.45, valign=center]{For Next Time}
+\begin{enumerate}
+\item Learn the poem by heart. It takes less time than you think
+\item Change one word, and write a page about what the poem loses
+\end{enumerate}
+\vspace{20px}
+\begin{quote}[by="William Shakespeare", source="Sonnet 73, printed in 1609"]
+To love that well which thou must leave ere long
+\end{quote}

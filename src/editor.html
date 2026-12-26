@@ -1,0 +1,68 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+     distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. SPDX-License-Identifier: MPL-2.0 -->
+<div class="ed">
+  <div class="ed-stage" data-ref="stageRef">
+    <div class="ed-player" data-ref="playerRef"></div>
+
+    <div class="ed-drawer" data-ref="drawerRef">
+      <div class="ed-grip" data-onpointerdown="onGrab" data-ondblclick="snapDrawer" title="Drag to resize · double-click for full screen"><div></div></div>
+      <div class="ed-bar">
+        <div class="ed-logo" role="img" aria-label="TangentDeck"><!-- logo --></div>
+        <select class="ed-decks" data-options="lectureList" data-more="Rename this deck…" aria-label="Decks" data-ref="pickRef" data-onchange="onPick"></select>
+        <div class="ed-home" data-ref="homeRef" data-onclick="openHome"><span class="ed-dot"></span><span>Files</span></div>
+        <div class="ed-sp"></div>
+        <div class="lec-btn" data-ref="filesRef" data-onclick="openHome" title="Open, save, download, and share decks"><span>Files</span> <span class="ed-tri">▾</span></div>
+        <div class="lec-btn" data-onclick="newLecture">New lecture</div>
+        <div data-if="naming" style="display:none">
+          <div class="ed-name">
+            <span data-text="nameLabel"></span>
+            <input data-ref="nameRef" data-onkeydown="onNameKey" placeholder="Name">
+            <div class="lec-btn ed-main" data-onclick="commitName" data-text="nameDo">Create</div>
+            <div class="lec-btn ed-one" data-onclick="cancelName" title="Cancel">✕</div>
+          </div>
+        </div>
+        <div class="lec-btn" data-onclick="openPdf" title="One page per slide">Save PDF</div>
+        <div class="lec-btn ed-main" data-onclick="publish">Publish standalone HTML</div>
+        <div class="lec-btn ed-one" data-onclick="snapDrawer" title="Full screen / half screen">⤡</div>
+        <div class="lec-btn ed-one" data-onclick="toggleEditor" title="Close the editor">↓</div>
+      </div>
+      <div class="ed-tools">
+        <div class="lec-btn" data-onclick="openInsert" title="Insert at the cursor (Ctrl+K)">Insert <span class="ed-tri">▾</span></div>
+        <div class="ed-under">
+          <div class="lec-btn" data-onclick="openThemes" title="Choose the look of this deck">Theme <span class="ed-tri">▾</span></div>
+          <div class="ed-theme" data-ref="themeRef"></div>
+        </div>
+        <div class="lec-btn" data-onclick="openImage" title="Edit the images on this slide, or add one">Image <span class="ed-tri">▾</span></div>
+        <div class="lec-btn" data-onclick="openGraph" title="Graphs of formulas: make one, or change one on this slide">Graph <span class="ed-tri">▾</span></div>
+        <div class="lec-btn" data-onclick="openFigure" title="JavaScript figures: describe one, paste one, or change one on this slide">Figure <span class="ed-tri">▾</span></div>
+        <div class="ed-dialog" data-ref="dlgRef"></div>
+        <div class="ed-set">
+          <div class="lec-btn" data-onclick="navPrev" title="Previous slide in the source">◀</div>
+          <div class="ed-where" data-text="navLabel"></div>
+          <div class="lec-btn" data-onclick="navNext" title="Next slide in the source">▶</div>
+        </div>
+        <div class="ed-sp"></div>
+        <span>Slide type</span>
+        <div class="ed-set">
+          <div class="lec-btn" data-onclick="scaleDown" title="Smaller type on the slides">−</div>
+          <div class="ed-size" data-text="scaleLabel"></div>
+          <div class="lec-btn" data-onclick="scaleUp" title="Larger type on the slides">+</div>
+        </div>
+        <span>Editor type</span>
+        <div class="ed-set">
+          <div class="lec-btn" data-onclick="fontDown" title="Smaller editor text">−</div>
+          <div class="ed-size" data-text="fontLabel"></div>
+          <div class="lec-btn" data-onclick="fontUp" title="Larger editor text">+</div>
+        </div>
+      </div>
+      <div class="ed-source">
+        <pre data-ref="hlRef" aria-hidden="true"></pre>
+        <textarea data-ref="taRef" data-oninput="onEdit" data-onclick="onCaret" data-onkeyup="onCaret" data-onkeydown="onKeyDown" data-onscroll="onScroll" spellcheck="false" aria-label="Source of the deck"></textarea>
+      </div>
+      <div class="ed-foot">
+        <span class="ed-status" data-ref="statusRef" data-title="statusLabel" data-onclick="openProblems" data-text="statusLabel"></span>
+        <div data-if="allWell" style="display:none"><span>% starts a comment · Ctrl+K inserts · double-click an image, graph, or figure on a slide to edit it · Esc closes this panel</span></div>
+      </div>
+    </div>
+  </div>
+</div>

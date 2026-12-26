@@ -1,0 +1,35 @@
+\tangentdeck{0.1}
+\title{Linked Images in TangentDeck}
+\course{A short test deck}
+\author{Matthew Badger}
+\date{December 2026}
+
+\titleslide
+
+\slide{An image in the text}
+Every picture here is a file in the \texttt{figures} folder, linked by its path
+\includegraphics[width=900, alt="A cloud with a path across it"]{figures/CloudDomain.png}
+
+\slide{An image in a column}
+\begin{columns}[5 6]
+A column image takes a width in slide units, a percent, or a fraction of $\backslash$\texttt{textwidth}
+\pause
+
+Its $\alert{\text{shape never changes}}$, because the height follows from the width
+\columnbreak
+\includegraphics[width=0.9\textwidth, alt="A square inside a square, with a point between them"]{figures/fig-x-partition-1.svg}
+\end{columns}
+
+\slide{An image placed anywhere}
+\includegraphics[width=760, at=1040:190, alt="The first three stages of the Cantor set with ratio one quarter"]{figures/c1-4.png}
+\begin{columns}[1 1]
+These sit at a position on the slide, outside the text
+\pause
+
+Steps work on images too: the second copy waits for this step
+\columnbreak
+\end{columns}
+\includegraphics[width=760, at=1040:560, alt="The same three stages again"]{figures/c1-4.png}
+
+\slide[pdf=off]{This slide stays out of the PDF}
+Marked with \texttt{pdf=off} in its \texttt{slide} line

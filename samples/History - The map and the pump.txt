@@ -1,0 +1,195 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+% The map is Map 1 of John Snow, On the Mode of Communication of Cholera, 2nd edition, London, 1855. Keep the figures folder beside this file.
+\tangentdeck{0.1}
+\title{The Map and the Pump}
+\course{History of Public Health}
+\author{Your name}
+\date{A sample lecture}
+\theme{parchment}
+
+\titleslide[image=figures/snow-map.png, alt="", zoom=2, focus=0.56:0.46, shade=0.8]
+
+\slide[valign=center, scale=1.25]{}
+\heading{London, the last night of August 1854}
+Within ten days, and within $250$ yards of one street corner in Soho, cholera strikes more than \alert{$500$ people} who will die of it
+\begin{quote}[by="John Snow", source="1855"]
+The most terrible outbreak of cholera which ever occurred in this kingdom, is probably that which took place in Broad Street
+\end{quote}
+
+\slide{Where Does Cholera Come From?}
+\begin{columns}[1 1]
+\begin{box}[color=c4]{What most doctors think}
+Bad air. Filth and rot give off a poison, and people breathe it in
+
+It fits what they see: the disease is worst where the smell is worst
+\end{box}
+\columnbreak
+\begin{box}[color=c1]{What John Snow thinks}
+Bad water. The disease begins in the stomach, not in the lungs, and a person must swallow something
+
+He has argued this since 1849. Few believe him
+\end{box}
+\end{columns}
+\begin{question}
+You live around the corner from the outbreak. What would you go and find out, to tell the two ideas apart?
+\end{question}
+
+\slide[image=figures/snow-map.png, fit=contain, panel=left:36, alt="Snow's map of Soho. Short black bars, one for each death, stand along the houses. They crowd around the middle of the map"]{One Bar, One Death}
+Snow has a list of the dead and their addresses. For each one he draws a short black bar at the house
+
+\pause
+\view[zoom=5, focus=0.575:0.475]
+The bars pile up like bricks
+
+\slide[image=figures/snow-map.png, fit=contain, panel=left:36, alt="The same map with its thirteen pumps marked, one after the other"]{Where They Drew Water}
+\mark<1->[at=0.338:0.063]{}
+\mark<1->[at=0.477:0.027]{}
+\mark<1->[at=0.706:0.076]{}
+\mark<1->[at=0.618:0.1]{}
+\mark<1->[at=0.336:0.253]{}
+\mark<1->[at=0.343:0.387]{}
+\mark<1->[at=0.934:0.59]{}
+\mark<1->[at=0.788:0.617]{}
+\mark<1->[at=0.612:0.694]{}
+\mark<1->[at=0.441:0.722]{}
+\mark<1->[at=0.338:0.867]{}
+\mark<1->[at=0.755:0.882]{}
+\mark<2->[at=0.562:0.457, size=0.07, color=alert]{Broad Street}
+Many people carry their water home from a pump in the street
+
+\uncover<1->{The map shows thirteen pumps}
+
+\uncover<2->{One of them stands in the middle of the bars}
+
+\slide{Which Pump Is Yours?}
+\begin{columns}[4 8]
+The line runs from you to the nearest pump
+
+The shaded part is nearer to \alert{Broad Street} than to any other
+
+\begin{question}
+Snow measured along the streets instead of straight across. Why does that matter?
+\end{question}
+\columnbreak
+\begin{js}[size=1050x800, hint="Move over the map", alt="The thirteen pumps as dots. The region nearer to the Broad Street pump than to any other is shaded. A line joins the pointer to its nearest pump"]
+// the pumps, as places on Snow's map
+const P = [[1117, 852], [672, 118], [949, 51], [1404, 142], [1228, 187], [668, 471], [682, 722], [1857, 1100], [1566, 1151], [1216, 1294], [877, 1347], [671, 1617], [1500, 1645]];
+const k = Math.min(w / 1988, h / 1865), ox = (w - 1988 * k) / 2, X = (x) => ox + x * k, Y = (y) => y * k;
+const near = (x, y) => { let b = 0, d = 1e9; P.forEach((p, i) => { const e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; b = i; } }); return b; };
+if (!state.cell) { state.cell = []; for (let y = 0; y < 1865; y += 12) for (let x = 0; x < 1988; x += 12) if (near(x + 6, y + 6) === 0) state.cell.push([x, y]); }
+if (!state.at) state.at = [1330, 560];
+ctx.strokeStyle = colors.axis; ctx.lineWidth = 3; ctx.strokeRect(X(0) + 2, 2, 1988 * k - 4, 1865 * k - 4);
+ctx.fillStyle = colors.alert; ctx.globalAlpha = 0.16; state.cell.forEach(([x, y]) => ctx.fillRect(X(x), Y(y), 12 * k + 0.6, 12 * k + 0.6)); ctx.globalAlpha = 1;
+const [x, y] = state.at, n = near(x, y);
+ctx.strokeStyle = n ? colors.c1 : colors.alert; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.lineTo(X(P[n][0]), Y(P[n][1])); ctx.stroke();
+P.forEach((p, i) => { ctx.fillStyle = i ? colors.c1 : colors.alert; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), i ? 11 : 15, 0, 2 * Math.PI); ctx.fill(); });
+ctx.fillStyle = colors.ink; ctx.beginPath(); ctx.arc(X(x), Y(y), 9, 0, 2 * Math.PI); ctx.fill();
+ctx.font = '30px ' + fonts.text; ctx.textAlign = 'left'; ctx.fillStyle = colors.alert; ctx.fillText('Broad Street', X(P[0][0]) + 22, Y(P[0][1]) + 10);
+onPointer((p) => { state.at = [Math.max(0, Math.min(1988, (p.x - ox) / k)), Math.max(0, Math.min(1865, p.y / k))]; redraw(); });
+\end{js}
+\end{columns}
+
+\section[image=figures/snow-map.png, alt="", zoom=3, focus=0.6:0.4, shade=0.85]{The cases that do not fit}
+
+\slide[image=figures/snow-map.png, panel=left:38, zoom=4.4, focus=0.5:0.36, alt="The block marked Work House, with only a few bars, in a street full of them"]{The Workhouse}
+\mark[at=0.487:0.349, size=0.1]{}
+Death is all around it. Inside are \textcolor{c1}{$535$ people}, poor and crowded
+
+\pause
+Five die
+
+\pause
+It has \accent{its own well}. Nobody there sends to Broad Street for water
+
+\slide[image=figures/snow-map.png, panel=right:38, zoom=4.4, focus=0.63:0.45, alt="The block marked Brewery, near the Broad Street pump, without a bar beside it"]{The Brewery}
+\mark[at=0.641:0.453, size=0.08]{}
+It is a few steps from the pump. More than \textcolor{c1}{$70$ men} work there
+
+\pause
+None has a severe case
+
+\pause
+The owner explains: the men drink \accent{beer}. He does not think they touch the pump water at all
+
+\slide[valign=center, scale=1.2]{The Widow of Hampstead}
+She lives miles away, in clean air, and she has not been to Soho in months. On September $2$ she dies of cholera
+
+\pause
+She once lived near Broad Street, and she liked the taste of the water. A cart brought her \alert{a large bottle of it} every day
+
+\pause
+Her niece came to visit and drank some too. She went home to Islington and died there
+
+\slide{Four Tests of Two Ideas}
+\begin{table}
+& If it is the air & If it is the water & What happened
+Houses by the pump & \textcolor{c4}{many deaths} & \textcolor{c1}{many deaths} & many deaths
+The workhouse & \textcolor{c4}{many deaths} & \textcolor{c1}{few} & \textcolor{c1}{few}
+The brewery & \textcolor{c4}{many deaths} & \textcolor{c1}{few} & \textcolor{c1}{none}
+Hampstead & \textcolor{c4}{none} & \textcolor{c1}{those who drank} & \textcolor{c1}{those who drank}
+\end{table}
+\begin{question}
+Which row of the table does the map show? Which rows did Snow have to find on foot?
+\end{question}
+
+\section[image=figures/snow-map.png, alt="", zoom=6, focus=0.562:0.457, shade=0.82]{The handle}
+
+\slide[scale=1.15]{Nine Days}
+\begin{table}
+Date & What happens
+\accent{Thursday, August 31} & The outbreak begins in the night
+\accent{Sunday, September 3} & Snow looks at the pump water and finds little to see
+\accent{The next days} & He asks for the list of the dead, and starts to knock on doors
+\accent{Thursday, September 7} & He tells the parish board what he has found
+\accent{Friday, September 8} & The handle of the pump comes off
+\end{table}
+
+\slide{Did It Stop the Outbreak?}
+\begin{js}[size=1660x700, alt="A bar chart of new fatal cases on each day from August 30 to September 12, 1854: 8, 56, 143, 116, 54, 46, 36, 20, 28, 12, 11, 5, 5, 1. A line marks September 8, when the pump lost its handle. Most of the fall comes before it"]
+const D = [['30', 8], ['31', 56], ['1', 143], ['2', 116], ['3', 54], ['4', 46], ['5', 36], ['6', 20], ['7', 28], ['8', 12], ['9', 11], ['10', 5], ['11', 5], ['12', 1]];
+const x0 = 40, bw = (w - 80) / D.length, base = h - 90, k = (base - 90) / 143, put = (t, x, y, c, s, a) => { ctx.font = (s || 30) + 'px ' + fonts.code; ctx.fillStyle = colors[c]; ctx.textAlign = a || 'center'; ctx.fillText(t, x, y); };
+D.forEach(([d, v], i) => { const x = x0 + i * bw; ctx.fillStyle = local && i >= 9 ? colors.c1 : colors.curve; ctx.fillRect(x + 8, base - v * k, bw - 16, v * k); put(v, x + bw / 2, base - v * k - 14, 'ink'); put(d, x + bw / 2, base + 40, 'text', 28); });
+ctx.fillStyle = colors.axis; ctx.fillRect(x0, base, w - 80, 3); put('August', x0 + bw, h - 8, 'text', 26); put('September', x0 + 8 * bw, h - 8, 'text', 26);
+put('New fatal cases each day', w - 40, 44, 'ink', 34, 'right');
+if (local >= 1) { const x = x0 + 9 * bw; ctx.setLineDash([14, 10]); ctx.strokeStyle = colors.alert; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, 110); ctx.lineTo(x, base); ctx.stroke(); ctx.setLineDash([]); put('the handle comes off', x + 18, 150, 'alert', 34, 'left'); }
+\end{js}
+\uncover<1->{The worst is over before anyone touches the pump}
+
+\slide[valign=center]{}
+\begin{quote}[by="John Snow", source="On the Mode of Communication of Cholera, 1855"]
+There is no doubt that the mortality was much diminished, as I said before, by the flight of the population
+\end{quote}
+People had run away. Snow goes on to say that the cases had fallen so far by then that nobody can decide whether the pump was still dangerous
+
+\accent{He did not claim the victory that we give him}
+
+\slide{What a Map Can Prove}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{It shows}
+\begin{itemize}
+\item Where the deaths were
+\item That they gather around one point
+\item Where to go and ask questions
+\end{itemize}
+\end{box}
+\columnbreak
+\begin{box}[color=c2]{It does not show}
+\begin{itemize}
+\item What the people drank
+\item How many lived there and stayed well
+\item What caused what
+\end{itemize}
+\end{box}
+\end{columns}
+\begin{question}
+Think of a map you saw in the news this week. What would you have to find out on foot?
+\end{question}
+
+\slide{Sources}
+\begin{itemize}
+\item John Snow, \emph{On the Mode of Communication of Cholera}, 2nd edition, London, 1855. The map, the daily numbers, the workhouse, the brewery, and Hampstead are all there. \href{https://www.gutenberg.org/ebooks/72894}{Read it at Project Gutenberg}
+\item Snow's papers and the story of the inquiry: \href{https://johnsnow.matrix.msu.edu/}{The John Snow Archive and Research Companion}, Michigan State University
+\item The myth of the pump handle: K. McLeod, \emph{Our sense of Snow: the myth of John Snow in medical geography}, Social Science \& Medicine 50 (2000)
+\end{itemize}
+In $45$ of the $616$ fatal cases in his table, Snow did not know the day of the attack. The chart leaves those out

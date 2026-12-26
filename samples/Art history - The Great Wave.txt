@@ -1,0 +1,139 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+% The picture is from The Metropolitan Museum of Art, JP1847, also CC0. Keep the figures folder beside this file.
+\tangentdeck{0.1}
+\title{Looking at The Great Wave}
+\course{Art History}
+\author{Your name}
+\date{A sample lecture}
+\theme{gallery}
+
+\titleslide[image=figures/great-wave.jpg, alt="", focus=0.45:0.35, zoom=1.5, shade=0.66]
+
+\slide[image=figures/great-wave.jpg, fit=contain, panel=left:24, alt="A woodblock print. A huge blue wave with claws of white foam curls over three long boats. Mount Fuji is small and far away in the hollow of the wave"]{Look}
+Take one minute
+
+Say nothing
+
+\slide[valign=center, align=center, scale=1.7]{}
+What did you see first?
+
+\vspace{30px}
+\accent{And what did you see last?}
+
+\section[image=figures/great-wave.jpg, alt="", zoom=2.2, focus=0.75:0.75, shade=0.62]{What is here}
+
+\slide[image=figures/great-wave.jpg, fit=contain, panel=left:28, alt="The Great Wave, with its three boats marked one after another"]{Three Boats}
+\mark<1->[at=0.6:0.9]{one}
+\mark<2->[at=0.17:0.67]{two}
+\mark<3->[at=0.78:0.7]{three}
+Fast, narrow boats like these rushed fresh fish to the markets of Edo, the city now called Tokyo
+
+\uncover<1->{\accent{One} is in front of us}
+
+\uncover<2->{\accent{Two} is almost gone under the wave}
+
+\uncover<3->{\accent{Three} climbs the far side}
+
+\slide[image=figures/great-wave.jpg, panel=right:32, zoom=4.2, focus=0.755:0.895, alt="A close view of the front boat. A row of small men in blue bend forward over the side, with their faces down"]{The Men}
+They bend low over their oars and hold on. Nobody looks up
+
+\pause
+\view[zoom=4.2, focus=0.845:0.61]
+About thirty men are out here, in three boats. We can find about twenty of them
+
+\begin{question}
+What does the wave look like from where they sit?
+\end{question}
+
+\slide[image=figures/great-wave.jpg, panel=left:30, alt="Mount Fuji, a small snow-capped triangle on the low horizon"]{The Mountain}
+The title of the series is \emph{Thirty-six Views of Mount Fuji}
+
+\alert{Where is it?}
+\pause
+\view[zoom=3.6, focus=0.64:0.68]
+
+The highest mountain in Japan is one of the smallest things in the picture
+
+\slide[image=figures/great-wave.jpg, fit=contain, panel=left:28, alt="Two shapes with white tops: Mount Fuji, and a wave in front that has the same shape"]{A Second Mountain}
+\mark[at=0.635:0.69, size=0.17]{}
+\pause
+\mark[at=0.345:0.63, size=0.28, color=c1]{}
+The wave in front has the same shape and the same snow on top
+
+One of them will stand for ages. The other lasts about a second
+
+\section[image=figures/great-wave.jpg, alt="", zoom=2.4, focus=0.5:0.3, shade=0.62]{How it moves}
+
+\slide[image=figures/great-wave.jpg, fit=contain, panel=right:28, alt="The Great Wave, with the hollow of the wave ringed"]{The Hollow}
+\mark<1->[at=0.6:0.5, size=0.37]{}
+Follow the back of the great wave from the lower left. It climbs, turns over, and drops you here
+
+\uncover<1->{The curve goes around an empty place, and the mountain sits at the bottom of it}
+
+\slide[image=figures/great-wave.jpg, panel=bottom:19, zoom=2.7, focus=0.5:0.27, alt="A close view of the crest. The foam breaks into dozens of small hooks, like claws"]{Foam With Claws}
+A real wave never looks like this, and we believe it at once
+
+\slide{Now Read It the Other Way}
+\begin{columns}[1 1]
+\includegraphics[width=100%, alt="The Great Wave as printed. The wave breaks from left to right", caption="As printed"]{figures/great-wave.jpg}
+\columnbreak
+\includegraphics[width=100%, alt="The same picture in a mirror. The wave breaks from right to left", caption="In a mirror"]{figures/great-wave-mirrored.jpg}
+\end{columns}
+Readers of Japanese at the time went from right to left. They would meet the boats first, and then the wave
+\begin{question}
+Which one feels more dangerous to you?
+\end{question}
+
+\section[image=figures/great-wave.jpg, alt="", zoom=5, focus=0.3:0.3, shade=0.62]{How it was made}
+
+\slide[scale=1.15]{Four Pairs of Hands}
+\begin{enumerate}
+\item \accent{The artist} draws the design in ink on paper. That is Katsushika Hokusai, about seventy years old
+\item \accent{The carver} glues the drawing face down on a block of wood and cuts away everything that is not a line. The drawing does not survive
+\item \accent{The printer} inks a block for each color and presses the same sheet on every one, exactly in place
+\item \accent{The publisher} chooses, pays, and sells
+\end{enumerate}
+\begin{note}
+We know the names of the artist and the publishing house. The carvers and printers are anonymous
+\end{note}
+
+\slide[image=figures/great-wave.jpg, panel=left:36, zoom=3.4, focus=0.34:0.27, alt="A close view of the dark stripes inside the crest, in two blues"]{A New Blue}
+\textcolor{c1}{Prussian blue} had just become available to printers. It was brighter than the \textcolor{c1}{indigo} they knew
+
+They used both
+
+\begin{itemize}
+\item The dark stripes came first, in a mixture of the two
+\item Pure Prussian blue went over them and filled the spaces between
+\end{itemize}
+Scientists at the Metropolitan Museum worked this out from the print itself
+
+\slide[image=figures/great-wave.jpg, panel=right:42, zoom=4.6, focus=0.06:0.18, alt="The upper left corner, with a title in a frame and a signature beside it, both in Japanese"]{The Writing}
+\heading{In the frame}
+Thirty-six Views of Mount Fuji. Off Kanagawa, under the wave
+
+\heading{Beside it}
+From the brush of Hokusai, changing his name to Iitsu
+
+He changed his name many times, often when his work took a new direction
+
+\slide[valign=center, scale=1.35]{}
+By one estimate, about \accent{5,000} copies of this picture were printed
+
+\vspace{26px}
+It was not a treasure. It was something you could buy
+
+\slide[image=figures/great-wave.jpg, fit=contain, panel=left:24, alt="The whole print again"]{Look Again}
+Take one more minute
+
+\slide[valign=center, align=center, scale=1.7]{}
+What do you see now that you did not see before?
+
+\slide{Sources and Places to Look}
+\begin{itemize}
+\item The print: Katsushika Hokusai, \emph{Under the Wave off Kanagawa}, about 1830 to 1832, woodblock print, $25.7\times37.9$ cm. \href{https://www.metmuseum.org/art/collection/search/45434}{The Metropolitan Museum of Art, JP1847}
+\item The two blues: \href{https://www.metmuseum.org/essays/hokusai-great-wave}{The Great Wave: Anatomy of an Icon}, The Metropolitan Museum of Art
+\item The number of copies: \href{https://daily.jstor.org/under-hokusais-great-wave}{Under Hokusai's Great Wave}, JSTOR Daily
+\item The boats and the inscriptions: \href{https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa}{The Great Wave off Kanagawa}, Wikipedia
+\end{itemize}

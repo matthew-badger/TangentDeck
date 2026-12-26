@@ -1,0 +1,350 @@
+% A sample lecture for TangentDeck, dedicated to the public domain under CC0 1.0. Use it and change it as you like.
+% https://creativecommons.org/publicdomain/zero/1.0/
+% The figures make sound. Press one to hear it, and try the speakers in your room before class.
+\tangentdeck{0.1}
+\title{Why Chords Sound Right}
+\course{The Physics of Music}
+\author{Your name}
+\date{A sample lecture}
+\timers{advance}
+\begin{theme}{poster}
+base = tangent
+font.text = Source Sans 3
+font.title = Source Sans 3
+title.scale = 1.1
+background = #F9CE46
+ink = #17130A
+muted = #57491A
+title = #17130A
+heading = #8E1B12
+kicker = #8E1B12
+accent = #8E1B12
+alert = #8E1B12
+bullet = #8E1B12
+divider.fill = #17130A
+divider.text = #F9CE46
+c1 = #0C3A86
+c2 = #8E1B12
+c3 = #611B68
+c4 = #0C4B38
+theorem.edge = #17130A
+theorem.fill = #FFE391
+theorem.label = #17130A
+note.edge = #17130A
+note.fill = #FFE391
+note.label = #17130A
+proof.edge = #57491A
+proof.fill = #FFF0BE
+proof.label = #57491A
+question.edge = #0C3A86
+question.fill = #FFE391
+question.label = #0C3A86
+youtry.edge = #8E1B12
+youtry.fill = #FFE391
+youtry.label = #8E1B12
+table.head = #8E1B12
+table.rule = #17130A
+plot.curve = #0C3A86
+plot.curve2 = #8E1B12
+plot.axis = #17130A
+plot.text = #3C320F
+plot.grid = #E3B62E
+timer = #17130A
+timer.track = #E3B62E
+tray = #57491A
+progress = #17130A
+\end{theme}
+\theme{poster}
+
+\titleslide
+
+\slide{Press Two Keys}
+Press a key to hear it, and press it again to let it go
+\begin{js}[size=1680x660, alt="Two octaves of a piano keyboard. Pressed keys sound until they are pressed again, and their frequencies are written above"]
+// one sound maker for the whole deck, and a note with the overtones of a string
+const S = window.deckSound || (window.deckSound = {});
+const wave = () => { const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume(); return C; };
+const start = (f) => { const C = wave(), o = C.createOscillator(), g = C.createGain(), a = [0, 1, 0.5, 0.33, 0.2, 0.14, 0.1]; o.setPeriodicWave(C.createPeriodicWave(new Float32Array(7), new Float32Array(a))); o.frequency.value = f; g.gain.setValueAtTime(0, C.currentTime); g.gain.linearRampToValueAtTime(0.12, C.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.001, C.currentTime + 6); o.connect(g).connect(C.destination); o.start(); o.stop(C.currentTime + 6); return { o, g }; };
+const stop = (n) => { const C = wave(); n.g.gain.cancelScheduledValues(C.currentTime); n.g.gain.setTargetAtTime(0, C.currentTime, 0.04); n.o.stop(C.currentTime + 0.3); };
+if (!state.on) state.on = {};
+const names = ['C', 'C\u266f', 'D', 'D\u266f', 'E', 'F', 'F\u266f', 'G', 'G\u266f', 'A', 'A\u266f', 'B'], isBlack = (k) => [1, 3, 6, 8, 10].includes(k % 12), F = (k) => 440 * 2 ** ((k - 9) / 12);
+const keys = []; let x = 0; const ww = w / 15, top = 130;
+for (let k = 0; k <= 24; k++) { if (isBlack(k)) keys.push({ k, x: x - ww * 0.3, w: ww * 0.6, h: 310, b: 1 }); else { keys.push({ k, x, w: ww, h: h - top, b: 0 }); x += ww; } }
+const put = (t, px, py, c, z, al) => { ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.fillStyle = c; ctx.textAlign = al || 'center'; ctx.fillText(t, px, py); };
+[0, 1].forEach((b) => keys.filter((q) => q.b === b).forEach((q) => { const on = state.on[q.k]; ctx.fillStyle = on ? colors.c2 : b ? colors.ink : '#FFFDF4'; ctx.fillRect(q.x + 2, top, q.w - 4, q.h - 2); ctx.strokeStyle = colors.ink; ctx.lineWidth = 3; ctx.strokeRect(q.x + 2, top, q.w - 4, q.h - 2); if (!b) put(names[q.k % 12], q.x + q.w / 2, h - 26, on ? '#FFFFFF' : colors.ink, 34); }));
+const down = Object.keys(state.on).filter((k) => state.on[k]).map(Number).sort((a, b) => a - b);
+put(down.length ? down.map((k) => names[k % 12] + ' ' + F(k).toFixed(1)).join('     ') : 'Which pairs sound smooth? Which sound rough?', 0, 66, colors.ink, 46, 'left');
+onPointer((p) => { if (p.type !== 'down') return; const q = keys.filter((c) => p.x >= c.x && p.x < c.x + c.w && p.y >= top && p.y < top + c.h).sort((a, b) => b.b - a.b)[0]; if (!q) return; if (state.on[q.k]) { stop(state.on[q.k]); delete state.on[q.k]; } else { const n = start(F(q.k)); state.on[q.k] = n; n.o.onended = () => { if (state.on[q.k] === n) { delete state.on[q.k]; redraw(); } }; } redraw(); });
+\end{js}
+
+\slide{A Note Is Something That Shakes}
+\begin{columns}[4 9]
+A string, a reed, or a loudspeaker pushes the air back and forth
+
+The \accent{frequency} is the number of times it does so each second
+
+More often means \accent{higher}
+\columnbreak
+\begin{js}[size=1120x700, sliders="f=110:880:440:10", alt="A sine wave drawn over one hundredth of a second. A higher frequency fits more waves into the same time. Pressing the figure plays the note, and pressing it again stops it"]
+// one sound maker for the whole deck. Press to play, and press again to stop
+const S = window.deckSound || (window.deckSound = {}), on = state.on || (state.on = {});
+const stop = (id) => { const n = on[id]; if (!n) return; delete on[id]; const t = S.ctx.currentTime; n.out.gain.setTargetAtTime(0, t, 0.03); n.os.forEach((o) => o.stop(t + 0.3)); };
+const play = (id, fs, T, loud, parts, fade) => {
+  const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
+  const g = C.createGain(), out = C.createGain(), t = C.currentTime; g.connect(out).connect(C.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); if (fade) g.gain.exponentialRampToValueAtTime(0.002, t + T); else { g.gain.setValueAtTime(loud, t + T - 0.2); g.gain.linearRampToValueAtTime(0, t + T); }
+  const os = fs.map((q) => { const o = C.createOscillator(); if (parts) o.setPeriodicWave(C.createPeriodicWave(new Float32Array(parts.length), new Float32Array(parts))); o.frequency.value = q; o.connect(g); o.start(); o.stop(t + T); return o; }), n = on[id] = { os, out };
+  os[0].onended = () => { if (on[id] === n) { delete on[id]; redraw(); } };
+  const watch = () => { if (on[id] !== n) return; if (canvas.isConnected) requestAnimationFrame(watch); else stop(id); }; watch();   // it stops with its slide
+};
+const press = (id, ...how) => { if (on[id]) stop(id); else play(id, ...how); redraw(); };
+const tune = (id, fs) => { if (on[id]) on[id].os.forEach((o, k) => o.frequency.setTargetAtTime(fs[k], S.ctx.currentTime, 0.02)); };   // while it plays
+const sign = (id, x, y, z, c) => { ctx.fillStyle = c; if (on[id]) [0, 0.38].forEach((d) => ctx.fillRect(x + d * z, y - 0.74 * z, 0.2 * z, 0.74 * z)); else { ctx.beginPath(); ctx.moveTo(x, y - 0.76 * z); ctx.lineTo(x + 0.64 * z, y - 0.38 * z); ctx.lineTo(x, y); ctx.fill(); } };
+const say = (id, y, z) => { const t = on[id] ? 'press to stop' : 'press to hear'; ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.textAlign = 'right'; ctx.fillStyle = colors.c2; ctx.fillText(t, w - 8, y); sign(id, w - 8 - ctx.measureText(t).width - z * 0.95, y, z, colors.c2); };
+const f = input.f; tune('note', [f]);
+const g = axes({ box: [0, 100, w, h - 170], x: [0, 0.01], y: [-1.25, 1.25], equal: false, ticks: false, grid: false });
+const P = []; for (let k = 0; k <= 1000; k++) P.push([k / 1e5, Math.sin(2 * Math.PI * f * k / 1e5)]); g.path(P, { color: 'c1', width: 8 });
+ctx.font = '600 50px ' + fonts.text; ctx.fillStyle = colors.c1; ctx.textAlign = 'left'; ctx.fillText(f + ' times a second', 20, 60);
+say('note', 60, 50); ctx.textAlign = 'right';
+ctx.font = '30px ' + fonts.text; ctx.fillStyle = colors.muted; ctx.fillText('one hundredth of a second', w - 10, h - 20);
+onPointer((p) => { if (p.type === 'down') press('note', [f], 5, 0.2); });
+\end{js}
+\end{columns}
+
+\slide{Two Notes, One Name}
+\begin{js}[size=1680x640, alt="Three waves of 220, 440, and 880 vibrations a second. Each fits exactly two waves into one wave of the row above. Pressing a row plays it, and pressing it again stops it"]
+// one sound maker for the whole deck. Press to play, and press again to stop
+const S = window.deckSound || (window.deckSound = {}), on = state.on || (state.on = {});
+const stop = (id) => { const n = on[id]; if (!n) return; delete on[id]; const t = S.ctx.currentTime; n.out.gain.setTargetAtTime(0, t, 0.03); n.os.forEach((o) => o.stop(t + 0.3)); };
+const play = (id, fs, T, loud, parts, fade) => {
+  const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
+  const g = C.createGain(), out = C.createGain(), t = C.currentTime; g.connect(out).connect(C.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); if (fade) g.gain.exponentialRampToValueAtTime(0.002, t + T); else { g.gain.setValueAtTime(loud, t + T - 0.2); g.gain.linearRampToValueAtTime(0, t + T); }
+  const os = fs.map((q) => { const o = C.createOscillator(); if (parts) o.setPeriodicWave(C.createPeriodicWave(new Float32Array(parts.length), new Float32Array(parts))); o.frequency.value = q; o.connect(g); o.start(); o.stop(t + T); return o; }), n = on[id] = { os, out };
+  os[0].onended = () => { if (on[id] === n) { delete on[id]; redraw(); } };
+  const watch = () => { if (on[id] !== n) return; if (canvas.isConnected) requestAnimationFrame(watch); else stop(id); }; watch();   // it stops with its slide
+};
+const press = (id, ...how) => { if (on[id]) stop(id); else play(id, ...how); redraw(); };
+const sign = (id, x, y, z, c) => { ctx.fillStyle = c; if (on[id]) [0, 0.38].forEach((d) => ctx.fillRect(x + d * z, y - 0.74 * z, 0.2 * z, 0.74 * z)); else { ctx.beginPath(); ctx.moveTo(x, y - 0.76 * z); ctx.lineTo(x + 0.64 * z, y - 0.38 * z); ctx.lineTo(x, y); ctx.fill(); } };
+const F = [220, 440, 880], row = h / 3;
+for (let k = 0; k <= 4; k++) { const x = 330 + k * (w - 340) / 4; ctx.strokeStyle = colors.grid; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+F.forEach((f, i) => { const y = (i + 0.5) * row; ctx.strokeStyle = colors[['c1', 'c2', 'c3'][i]]; ctx.lineWidth = 7; ctx.beginPath(); for (let x = 330; x <= w - 10; x += 2) { const v = y - 78 * Math.sin(2 * Math.PI * (f / 220) * 4 * (x - 330) / (w - 340)); x === 330 ? ctx.moveTo(x, v) : ctx.lineTo(x, v); } ctx.stroke(); ctx.font = '600 58px ' + fonts.text; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; ctx.fillText(f, 68, y + 20); sign(i, 10, y + 20, 58, ctx.fillStyle); });
+onPointer((p) => { if (p.type !== 'down') return; const i = Math.max(0, Math.min(2, Math.floor(p.y / row))); press(i, [F[i]], 5, 0.18); });
+\end{js}
+Double the frequency, and we give the note the same name. Musicians call this step an \accent{octave}
+
+\section{Two notes at once}
+
+\slide{Find the Smooth Places}
+Hold the bar and move. The lower note stays at $220$, and the upper one follows you
+\begin{js}[size=1680x600, alt="A bar from ratio 1 to ratio 2. While it is held, two notes sound. The wave above shows their sum. At the ratios 3 to 2, 4 to 3, 5 to 4, and 2 to 1 the sum repeats quickly"]
+const S = window.deckSound || (window.deckSound = {});
+const make = (f) => { const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume(); const o = C.createOscillator(), g = C.createGain(); o.setPeriodicWave(C.createPeriodicWave(new Float32Array(8), new Float32Array([0, 1, 0.6, 0.45, 0.33, 0.25, 0.2, 0.15]))); o.frequency.value = f; g.gain.value = 0; g.gain.setTargetAtTime(0.1, C.currentTime, 0.03); o.connect(g).connect(C.destination); o.start(); o.stop(C.currentTime + 60); return { o, g }; };
+const hush = () => { if (state.n) { const t = S.ctx.currentTime; state.n.forEach((q) => { q.g.gain.setTargetAtTime(0, t, 0.03); q.o.stop(t + 0.3); }); state.n = null; } };
+if (!state.r) state.r = 1.4; const r = state.r, X = (v) => 30 + (v - 1) * (w - 60), y0 = 430;
+ctx.strokeStyle = colors.c1; ctx.lineWidth = 5; ctx.beginPath(); for (let x = 0; x <= w; x += 1.5) { const t = x / w * 16, v = 170 - 72 * (Math.sin(2 * Math.PI * t) + Math.sin(2 * Math.PI * r * t)); x ? ctx.lineTo(x, v) : ctx.moveTo(x, v); } ctx.stroke();
+ctx.fillStyle = colors.grid; ctx.fillRect(X(1), y0 - 24, X(2) - X(1), 48);
+const near = [[1, '1:1'], [6 / 5, '6:5'], [5 / 4, '5:4'], [4 / 3, '4:3'], [3 / 2, '3:2'], [5 / 3, '5:3'], [2, '2:1']];
+if (local >= 1) near.forEach(([v, t]) => { ctx.fillStyle = colors.ink; ctx.fillRect(X(v) - 3, y0 - 34, 6, 68); ctx.font = '600 38px ' + fonts.text; ctx.textAlign = v === 1 ? 'left' : v === 2 ? 'right' : 'center'; ctx.fillText(t, X(v), y0 + 84); });
+ctx.fillStyle = colors.c2; ctx.beginPath(); ctx.arc(X(r), y0, 34, 0, 2 * Math.PI); ctx.fill();
+ctx.font = '600 40px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillText((220 * r).toFixed(1), Math.max(80, Math.min(w - 80, X(r))), y0 - 58);
+onPointer((p) => {
+  if (p.type === 'down' || (p.type === 'move' && p.down)) { let v = Math.max(1, Math.min(2, 1 + (p.x - 30) / (w - 60))); near.forEach(([q]) => { if (Math.abs(q - v) < 0.004) v = q; }); state.r = v; if (!state.n) state.n = [make(220), make(220 * v)]; state.n[1].o.frequency.setTargetAtTime(220 * v, S.ctx.currentTime, 0.02); redraw(); }
+  if (p.type === 'up' || p.type === 'leave') hush();
+});
+\end{js}
+\uncover<1->{The smooth places are the \accent{simple ratios}}
+
+\slide[scale=1.5]{The Simple Ratios Have Names}
+\begin{table}
+Ratio of frequencies & Name & Above $440$ & From C to
+$\textcolor{c2}{2:1}$ & octave & $880$ & C
+$\textcolor{c2}{3:2}$ & fifth & $660$ & G
+$\textcolor{c2}{4:3}$ & fourth & $586.6\ldots$ & F
+$\textcolor{c2}{5:4}$ & major third & $550$ & E
+$\textcolor{c2}{6:5}$ & minor third & $528$ & E flat
+\end{table}
+
+\slide{Why Simple Ratios?}
+\begin{columns}[4 9]
+\only<0>{\large{In a fifth, three waves of one note take exactly as long as two of the other. The pattern starts over right away}}
+\only<1>{\large{In a major third, five waves match four. It takes a little longer}}
+\only<2>{\large{At $45:32$ the pattern takes $32$ waves to repeat. The ear does not find it}}
+\columnbreak
+\begin{js}[size=1120x720, frames=3, alt="Two waves and their sum. For the ratio 3 to 2 the sum repeats every 2 waves, for 5 to 4 every 4 waves, and for 45 to 32 it does not repeat within the picture. Pressing the figure plays the pair, and pressing it again stops it"]
+// one sound maker for the whole deck. Press to play, and press again to stop
+const S = window.deckSound || (window.deckSound = {}), on = state.on || (state.on = {});
+const stop = (id) => { const n = on[id]; if (!n) return; delete on[id]; const t = S.ctx.currentTime; n.out.gain.setTargetAtTime(0, t, 0.03); n.os.forEach((o) => o.stop(t + 0.3)); };
+const play = (id, fs, T, loud, parts, fade) => {
+  const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
+  const g = C.createGain(), out = C.createGain(), t = C.currentTime; g.connect(out).connect(C.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); if (fade) g.gain.exponentialRampToValueAtTime(0.002, t + T); else { g.gain.setValueAtTime(loud, t + T - 0.2); g.gain.linearRampToValueAtTime(0, t + T); }
+  const os = fs.map((q) => { const o = C.createOscillator(); if (parts) o.setPeriodicWave(C.createPeriodicWave(new Float32Array(parts.length), new Float32Array(parts))); o.frequency.value = q; o.connect(g); o.start(); o.stop(t + T); return o; }), n = on[id] = { os, out };
+  os[0].onended = () => { if (on[id] === n) { delete on[id]; redraw(); } };
+  const watch = () => { if (on[id] !== n) return; if (canvas.isConnected) requestAnimationFrame(watch); else stop(id); }; watch();   // it stops with its slide
+};
+const press = (id, ...how) => { if (on[id]) stop(id); else play(id, ...how); redraw(); };
+const tune = (id, fs) => { if (on[id]) on[id].os.forEach((o, k) => o.frequency.setTargetAtTime(fs[k], S.ctx.currentTime, 0.02)); };   // while it plays
+const sign = (id, x, y, z, c) => { ctx.fillStyle = c; if (on[id]) [0, 0.38].forEach((d) => ctx.fillRect(x + d * z, y - 0.74 * z, 0.2 * z, 0.74 * z)); else { ctx.beginPath(); ctx.moveTo(x, y - 0.76 * z); ctx.lineTo(x + 0.64 * z, y - 0.38 * z); ctx.lineTo(x, y); ctx.fill(); } };
+const say = (id, y, z) => { const t = on[id] ? 'press to stop' : 'press to hear'; ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.textAlign = 'right'; ctx.fillStyle = colors.c2; ctx.fillText(t, w - 8, y); sign(id, w - 8 - ctx.measureText(t).width - z * 0.95, y, z, colors.c2); };
+const [a, b] = [[3, 2], [5, 4], [45, 32]][Math.min(2, local)], N = 12; tune('pair', [220, 220 * a / b]);
+const curve = (y, A, f, c, lw) => { ctx.strokeStyle = colors[c]; ctx.lineWidth = lw; ctx.beginPath(); for (let x = 0; x <= w; x += 1.5) { const v = y - A * f(x / w * N); x ? ctx.lineTo(x, v) : ctx.moveTo(x, v); } ctx.stroke(); };
+if (b < N) for (let k = 0; k <= N; k += b) { ctx.fillStyle = k / b % 2 ? '#F2C02C' : '#FFE391'; if (k < N) ctx.fillRect(k / N * w, 90, b / N * w, h - 90); }
+const s = (t) => Math.sin(2 * Math.PI * t), u = (t) => Math.sin(2 * Math.PI * a / b * t); curve(170, 56, u, 'c2', 6); curve(320, 56, s, 'c1', 6); curve(560, 72, (t) => s(t) + u(t), 'c3', 7);
+ctx.font = '600 50px ' + fonts.text; ctx.textAlign = 'left'; ctx.fillStyle = colors.ink; ctx.fillText(a + ' : ' + b, 6, 58); say('pair', 58, 50);
+onPointer((p) => { if (p.type === 'down') press('pair', [220, 220 * a / b], 6, 0.1, [0, 1, 0.6, 0.45, 0.33, 0.25, 0.2, 0.15]); });
+\end{js}
+\end{columns}
+
+\slide{Almost Equal Is the Worst}
+\begin{columns}[4 9]
+Play $220$ against a note just above it. The sum swells and fades
+
+These are \accent{beats}. Their number each second is the \accent{difference} of the two frequencies
+
+Slow beats sound like a wobble, and fast ones sound rough
+\columnbreak
+\begin{js}[size=1120x700, sliders="d=0:30:3:1", alt="The sum of two notes d vibrations apart over one second. Its loudness swells and fades d times. Pressing the figure plays it, and pressing it again stops it"]
+// one sound maker for the whole deck. Press to play, and press again to stop
+const S = window.deckSound || (window.deckSound = {}), on = state.on || (state.on = {});
+const stop = (id) => { const n = on[id]; if (!n) return; delete on[id]; const t = S.ctx.currentTime; n.out.gain.setTargetAtTime(0, t, 0.03); n.os.forEach((o) => o.stop(t + 0.3)); };
+const play = (id, fs, T, loud, parts, fade) => {
+  const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
+  const g = C.createGain(), out = C.createGain(), t = C.currentTime; g.connect(out).connect(C.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); if (fade) g.gain.exponentialRampToValueAtTime(0.002, t + T); else { g.gain.setValueAtTime(loud, t + T - 0.2); g.gain.linearRampToValueAtTime(0, t + T); }
+  const os = fs.map((q) => { const o = C.createOscillator(); if (parts) o.setPeriodicWave(C.createPeriodicWave(new Float32Array(parts.length), new Float32Array(parts))); o.frequency.value = q; o.connect(g); o.start(); o.stop(t + T); return o; }), n = on[id] = { os, out };
+  os[0].onended = () => { if (on[id] === n) { delete on[id]; redraw(); } };
+  const watch = () => { if (on[id] !== n) return; if (canvas.isConnected) requestAnimationFrame(watch); else stop(id); }; watch();   // it stops with its slide
+};
+const press = (id, ...how) => { if (on[id]) stop(id); else play(id, ...how); redraw(); };
+const tune = (id, fs) => { if (on[id]) on[id].os.forEach((o, k) => o.frequency.setTargetAtTime(fs[k], S.ctx.currentTime, 0.02)); };   // while it plays
+const sign = (id, x, y, z, c) => { ctx.fillStyle = c; if (on[id]) [0, 0.38].forEach((d) => ctx.fillRect(x + d * z, y - 0.74 * z, 0.2 * z, 0.74 * z)); else { ctx.beginPath(); ctx.moveTo(x, y - 0.76 * z); ctx.lineTo(x + 0.64 * z, y - 0.38 * z); ctx.lineTo(x, y); ctx.fill(); } };
+const say = (id, y, z) => { const t = on[id] ? 'press to stop' : 'press to hear'; ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.textAlign = 'right'; ctx.fillStyle = colors.c2; ctx.fillText(t, w - 8, y); sign(id, w - 8 - ctx.measureText(t).width - z * 0.95, y, z, colors.c2); };
+const d = input.d; tune('beats', [220, 220 + d]);
+const y = h / 2 + 30, A = 120; ctx.strokeStyle = colors.c1; ctx.lineWidth = 1.6; ctx.beginPath();
+for (let k = 0; k <= 9000; k++) { const t = k / 9000, v = Math.sin(2 * Math.PI * 220 * t) + Math.sin(2 * Math.PI * (220 + d) * t); k ? ctx.lineTo(t * w, y - A * v) : ctx.moveTo(0, y); } ctx.stroke();
+ctx.strokeStyle = colors.c2; ctx.lineWidth = 6; [1, -1].forEach((q) => { ctx.beginPath(); for (let x = 0; x <= w; x += 2) { const v = y - q * A * 2 * Math.abs(Math.cos(Math.PI * d * x / w)); x ? ctx.lineTo(x, v) : ctx.moveTo(x, v); } ctx.stroke(); });
+ctx.font = '600 46px ' + fonts.text; ctx.textAlign = 'left'; ctx.fillStyle = colors.ink; ctx.fillText('220 and ' + (220 + d), 6, 56); say('beats', 56, 46); ctx.textAlign = 'right';
+ctx.font = '30px ' + fonts.text; ctx.fillStyle = colors.muted; ctx.fillText('one second', w - 6, h - 12);
+onPointer((p) => { if (p.type === 'down') press('beats', [220, 220 + d], 8, 0.2); });
+\end{js}
+\end{columns}
+
+\slide{One String Plays Many Notes}
+A string at frequency $f$ also shakes at $2f$, $3f$, $4f,\ldots$ These are its \accent{overtones}
+\begin{js}[size=1680x610, sliders="ratio=1:2:1.5:0.01", alt="The overtones of two strings as vertical lines, one string above and one below. At the ratio 1.5, every second line of the upper string meets every third line of the lower one. Close misses are marked in red"]
+const r = Math.abs(input.ratio - 4 / 3) < 0.006 ? 4 / 3 : Math.abs(input.ratio - 5 / 3) < 0.006 ? 5 / 3 : input.ratio, M = 8.6, X = (v) => 30 + v / M * (w - 60), mid = 300; let hit = 0, bad = 0;
+ctx.fillStyle = colors.ink; ctx.fillRect(20, mid - 2, w - 40, 4);
+for (let k = 1; k <= 8; k++) { let g = 9; for (let j = 1; j * r <= 8.5; j++) g = Math.min(g, Math.abs(j * r - k)); ctx.fillStyle = colors.c1; ctx.fillRect(X(k) - 7, mid, 14, 230 - 18 * k); }
+for (let j = 1; j * r <= 8.5; j++) { let g = 9; for (let k = 1; k <= 8; k++) g = Math.min(g, Math.abs(j * r - k)); const same = g < 0.001, close = !same && g < 0.12; if (same) hit++; if (close) bad++; ctx.fillStyle = colors[close ? 'c2' : same ? 'c4' : 'c3']; ctx.fillRect(X(j * r) - 7, mid - (230 - 18 * j), 14, 230 - 18 * j); if (same || close) { ctx.beginPath(); ctx.arc(X(j * r), mid, 20, 0, 2 * Math.PI); ctx.fill(); } }
+const put = (t, y, c, al) => { ctx.font = '600 42px ' + fonts.text; ctx.textAlign = al || 'right'; ctx.fillStyle = colors[c]; ctx.fillText(t, al ? 10 : w - 10, y); };
+put(hit + (hit === 1 ? ' overtone agrees' : ' overtones agree'), 44, 'c4'); put(bad + (bad === 1 ? ' clashes' : ' clash'), 96, 'c2'); put('upper string', 44, 'c3', 'left'); put('lower string', h - 16, 'c1', 'left');
+\end{js}
+Overtones that agree blend. Overtones that nearly agree \alert{beat}, and we hear a rough sound
+
+\section{Three notes at once}
+
+\slide{The Major Chord Is 4 : 5 : 6}
+\begin{js}[size=1680x660, alt="Three bars of heights 4, 5, and 6, for the notes 440, 550, and 660. Pressing a bar plays its note, and pressing the button plays all three. Pressing again stops the sound"]
+// one sound maker for the whole deck. Press to play, and press again to stop
+const S = window.deckSound || (window.deckSound = {}), on = state.on || (state.on = {});
+const stop = (id) => { const n = on[id]; if (!n) return; delete on[id]; const t = S.ctx.currentTime; n.out.gain.setTargetAtTime(0, t, 0.03); n.os.forEach((o) => o.stop(t + 0.3)); };
+const play = (id, fs, T, loud, parts, fade) => {
+  const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
+  const g = C.createGain(), out = C.createGain(), t = C.currentTime; g.connect(out).connect(C.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); if (fade) g.gain.exponentialRampToValueAtTime(0.002, t + T); else { g.gain.setValueAtTime(loud, t + T - 0.2); g.gain.linearRampToValueAtTime(0, t + T); }
+  const os = fs.map((q) => { const o = C.createOscillator(); if (parts) o.setPeriodicWave(C.createPeriodicWave(new Float32Array(parts.length), new Float32Array(parts))); o.frequency.value = q; o.connect(g); o.start(); o.stop(t + T); return o; }), n = on[id] = { os, out };
+  os[0].onended = () => { if (on[id] === n) { delete on[id]; redraw(); } };
+  const watch = () => { if (on[id] !== n) return; if (canvas.isConnected) requestAnimationFrame(watch); else stop(id); }; watch();   // it stops with its slide
+};
+const press = (id, ...how) => { if (on[id]) stop(id); else play(id, ...how); redraw(); };
+const sign = (id, x, y, z, c) => { ctx.fillStyle = c; if (on[id]) [0, 0.38].forEach((d) => ctx.fillRect(x + d * z, y - 0.74 * z, 0.2 * z, 0.74 * z)); else { ctx.beginPath(); ctx.moveTo(x, y - 0.76 * z); ctx.lineTo(x + 0.64 * z, y - 0.38 * z); ctx.lineTo(x, y); ctx.fill(); } };
+const parts = [0, 1, 0.5, 0.33, 0.2, 0.14, 0.1];
+const N = [[4, 'A', 440, 'c1'], [5, 'C\u266f', 550, 'c2'], [6, 'E', 660, 'c3']], bw = 330, base = h - 10, put = (t, x, y, c, z) => { ctx.font = '600 ' + z + 'px ' + fonts.text; ctx.textAlign = 'center'; ctx.fillStyle = c; ctx.fillText(t, x, y); };
+N.forEach(([v, n, f, c], i) => { const x = i * (bw + 30), t = v * 96; ctx.fillStyle = colors[c]; ctx.fillRect(x, base - t, bw, t); put(v, x + bw / 2, base - t + 100, '#FFFFFF', 90); put(n + '  ' + f, x + bw / 2 + 24, base - 40, '#FFFFFF', 46); sign(i, x + bw / 2 - ctx.measureText(n + '  ' + f).width / 2 - 24, base - 40, 46, '#FFFFFF'); });
+const cx = 1390, cy = h / 2 + 20; ctx.fillStyle = colors.ink; ctx.beginPath(); ctx.arc(cx, cy, 190, 0, 2 * Math.PI); ctx.fill(); sign('all', cx - 28, cy + 6, 90, colors.background); put('all three', cx, cy + 82, colors.background, 46);
+onPointer((p) => { if (p.type !== 'down') return; if (Math.hypot(p.x - cx, p.y - cy) < 190) press('all', N.map((q) => q[2]), 5, 0.1, parts, true); else { const i = Math.floor(p.x / (bw + 30)); if (N[i]) press(i, [N[i][2]], 4, 0.1, parts, true); } });
+\end{js}
+
+\slide[scale=1.3]{You Try}
+\begin{youtry}[60]{Build a chord}
+A major chord has frequencies in the ratio $4:5:6$. Its lowest note is middle C, near $264$ vibrations a second
+
+What are the other two?
+\end{youtry}
+
+\slide[scale=1.3]{You Try: Solution}
+Find a major chord with ratio $4:5:6$ and lowest note $264$
+
+One part is $264\div4=66$
+\begin{align}
+4\times66 &= 264 \\
+5\times66 &= \textcolor{c2}{330} \\
+6\times66 &= \textcolor{c2}{396}
+\end{align}
+\begin{note}{}
+The whole pattern repeats $66$ times a second. That is itself a C, two octaves below
+\end{note}
+
+\slide{The Piano Is a Little Bit Wrong}
+\begin{columns}[5 7]
+A piano divides the octave into $12$ equal steps. Each one multiplies the frequency by
+$$2^{1/12}=1.0594\ldots$$
+\begin{table}
+& Pure & Piano
+Fifth & $1.5$ & $1.4983\ldots$
+Major third & $1.25$ & $1.2599\ldots$
+\end{table}
+Fifths come out almost right, and thirds do not
+\columnbreak
+\begin{js}[size=940x660, alt="Two buttons that play the same major chord, once with pure ratios and once as a piano tunes it. The piano chord beats slightly. Pressing a button again stops it"]
+// one sound maker for the whole deck. Press to play, and press again to stop
+const S = window.deckSound || (window.deckSound = {}), on = state.on || (state.on = {});
+const stop = (id) => { const n = on[id]; if (!n) return; delete on[id]; const t = S.ctx.currentTime; n.out.gain.setTargetAtTime(0, t, 0.03); n.os.forEach((o) => o.stop(t + 0.3)); };
+const play = (id, fs, T, loud, parts, fade) => {
+  const C = S.ctx || (S.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
+  const g = C.createGain(), out = C.createGain(), t = C.currentTime; g.connect(out).connect(C.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); if (fade) g.gain.exponentialRampToValueAtTime(0.002, t + T); else { g.gain.setValueAtTime(loud, t + T - 0.2); g.gain.linearRampToValueAtTime(0, t + T); }
+  const os = fs.map((q) => { const o = C.createOscillator(); if (parts) o.setPeriodicWave(C.createPeriodicWave(new Float32Array(parts.length), new Float32Array(parts))); o.frequency.value = q; o.connect(g); o.start(); o.stop(t + T); return o; }), n = on[id] = { os, out };
+  os[0].onended = () => { if (on[id] === n) { delete on[id]; redraw(); } };
+  const watch = () => { if (on[id] !== n) return; if (canvas.isConnected) requestAnimationFrame(watch); else stop(id); }; watch();   // it stops with its slide
+};
+const press = (id, ...how) => { if (on[id]) stop(id); else play(id, ...how); redraw(); };
+const sign = (id, x, y, z, c) => { ctx.fillStyle = c; if (on[id]) [0, 0.38].forEach((d) => ctx.fillRect(x + d * z, y - 0.74 * z, 0.2 * z, 0.74 * z)); else { ctx.beginPath(); ctx.moveTo(x, y - 0.76 * z); ctx.lineTo(x + 0.64 * z, y - 0.38 * z); ctx.lineTo(x, y); ctx.fill(); } };
+const parts = [0, 1, 0.7, 0.6, 0.5, 0.45, 0.35, 0.25, 0.2];
+const B = [['pure', [1, 5 / 4, 3 / 2], 'c4'], ['piano', [1, 2 ** (4 / 12), 2 ** (7 / 12)], 'c2']], bh = h / 2 - 20;
+B.forEach(([n, r, c], i) => { const y = i * (bh + 40); ctx.fillStyle = colors[c]; ctx.fillRect(0, y, w, bh); ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.font = '600 76px ' + fonts.text; ctx.fillText(n, 122, y + 130); sign(i, 46, y + 130, 76, '#FFFFFF'); ctx.font = '40px ' + fonts.text; ctx.fillText(r.map((v) => (220 * v).toFixed(2)).join('     '), 46, y + 220); });
+onPointer((p) => { if (p.type !== 'down') return; const i = p.y < h / 2 ? 0 : 1; stop(1 - i); press(i, B[i][1].map((v) => 220 * v), 8, 0.08, parts); });
+\end{js}
+\end{columns}
+
+\slide[scale=1.2]{Nobody Can Fix It}
+\begin{theorem}{Pure fifths never reach an octave}
+No whole number of pure fifths equals a whole number of octaves
+\end{theorem}
+\begin{proof}
+If $m\ge1$ fifths make $n$ octaves, then $(3/2)^m=2^n$. Thus,
+$$3^m=2^{m+n}$$
+The left side is odd, and the right side is even
+\end{proof}
+Twelve fifths come close to seven octaves: $1.5^{12}=129.74\ldots$ and $2^7=128$. A piano spreads that error over all its keys
+
+\slide[scale=1.1]{Is It Physics, or Habit?}
+\begin{columns}[1 1]
+\begin{box}[color=c1]{The case for physics}
+Beats and shared overtones are in the air, whoever is listening. Hermann von Helmholtz built his account of harmony on them in 1863
+\end{box}
+\columnbreak
+\begin{box}[color=c3]{The case for habit}
+In a study published in 2016, people in a remote part of the Bolivian Amazon heard the difference between smooth and rough chords. They liked both equally
+\end{box}
+\end{columns}
+\begin{question}
+\only<0>{Is there music you love that is full of rough sounds?}\only<1->{Physics tells us which chords are \alert{smooth}. Does it tell us which ones are \alert{beautiful}?}
+\end{question}
+
+\slide[scale=1.25]{Sources}
+\begin{itemize}
+\item H. von Helmholtz, \emph{On the Sensations of Tone as a Physiological Basis for the Theory of Music}, 1863; English translation by A. J. Ellis, 1875
+\item J. H. McDermott, A. F. Schultz, E. A. Undurraga, R. A. Godoy, \emph{Indifference to dissonance in native Amazonians reveals cultural variation in music perception}, Nature 535 (2016)
+\end{itemize}
